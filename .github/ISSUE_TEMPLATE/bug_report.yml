@@ -1,0 +1,60 @@
+name: Problem
+description: Something does not work as it should
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: "Everything here is public. Leave out your chats, the log, your API key and the names of your folders."
+  - type: textarea
+    id: what
+    attributes:
+      label: "What happens, and what did you expect?"
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: "How can we repeat it?"
+      description: "The commands or clicks, one by one"
+    validations:
+      required: true
+  - type: textarea
+    id: message
+    attributes:
+      label: "Message on the screen"
+      description: "Copy the text, without private parts"
+  - type: dropdown
+    id: part
+    attributes:
+      label: "Which part?"
+      options: ["App", "Terminal (./onylith)", "Server", "Getting or converting a model", "Dashboard"]
+    validations:
+      required: true
+  - type: dropdown
+    id: model
+    attributes:
+      label: "Model"
+      options: ["Qwen4 35B", "Gemma 4 26B", "Ornith 1.5 9B", "MiniCPM5 15B", "Mistral 5 Nano 95B", "No model / does not matter"]
+    validations:
+      required: true
+  - type: input
+    id: mac
+    attributes:
+      label: "Your Mac"
+      description: "Chip and memory, for example: MacBook Pro M3, 24 GB"
+    validations:
+      required: true
+  - type: input
+    id: macos
+    attributes:
+      label: "macOS"
+      description: "For example: 26.3"
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: "Version of Onylith"
+      description: "Type ./onylith version, or look in the app under About"
+    validations:
+      required: true

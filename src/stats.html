@@ -1,0 +1,278 @@
+<!doctype html>
+<!-- Onylith (c) 2026. Source-available, NOT open source: no copying into other work, no AI training. See LICENSE; parts of others: THIRD_PARTY.md -->
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="data:,">
+<title data-t="title">Live statistics</title>
+<!-- The engine's own statistics page (--stats on). One file, nothing from elsewhere, no animation: moving things on the screen cost writing speed.
+     Every text goes in with textContent, never as HTML: the model's name comes from a file that may have been downloaded.
+     Four languages: TEXT below. Opened as a file, or with #demo=writing (reading, thinking, rest, dense, mistral, empty, gone, key), it shows made-up figures. -->
+<style>
+:root{color-scheme:light;--page:#f4f4f3;--card:#fff;--ink:#191919;--soft:#666;--line:#e2e2df;--fill:#ececea;--blue:#257de0;--orange:#f47230;--aqua:#00b894;--grey:#a3a3a0;--warn:#8a4b00}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--page:#111;--card:#191919;--ink:#efefef;--soft:#9c9c9c;--line:#333;--fill:#2a2a2a;--blue:#338ced;--orange:#e76624;--aqua:#00a888;--grey:#6d6d6a;--warn:#f0b25a}}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--page);color:var(--ink);font:15px/1.5 -apple-system,system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1000px;margin:0 auto;padding:20px 16px 40px}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px}h1{font-size:22px;margin:0}h2{font-size:15px;margin:0 0 10px}h3{font-size:14px;margin:18px 0 6px}
+p{margin:0 0 8px}.soft{color:var(--soft)}.small{font-size:13px}#state{margin-left:auto}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}@media (max-width:760px){.grid{grid-template-columns:1fr}}
+section,details.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;contain:content;min-width:0}details.card{margin-top:12px}
+select{max-width:100%}summary{cursor:pointer;font-weight:600;min-height:28px}summary:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+#speed{font-size:54px;font-weight:650;line-height:1.05;letter-spacing:-.02em}#speed.old{color:var(--soft)}
+button,input,select{font:inherit;color:inherit}button,select{min-height:40px;padding:0 14px;border:1px solid var(--line);border-radius:8px;background:var(--card);cursor:pointer}input[type=password]{min-height:40px;padding:0 10px;border:1px solid var(--soft);border-radius:8px;background:var(--card);width:min(320px,100%)}
+#phase{font-size:22px;font-weight:600;line-height:1.25}.steps{display:flex;flex-wrap:wrap;gap:4px 8px;margin:8px 0;padding:0;list-style:none;color:var(--soft);font-size:13px}.steps li+li::before{content:"\203A";display:inline-block;margin-right:8px}.steps li[aria-current]{color:var(--ink);font-weight:700;text-decoration:underline;text-underline-offset:4px}
+.track{height:12px;background:var(--fill);border-radius:4px;overflow:hidden}.track>i{display:block;height:100%;width:0;background:var(--blue);border-radius:0 4px 4px 0}
+.bars{display:grid;grid-template-columns:auto 1fr auto;gap:8px 12px;align-items:center}.bars .track{background:none;border-left:1px solid var(--soft);border-radius:0;height:14px}.bars .track>i{background:var(--grey)}.bars .ssd>i{background:var(--orange)}.bars b{font-weight:600;text-align:right}
+.stack{display:flex;gap:2px;height:18px;margin:8px 0}.stack>i{display:block;min-width:0;height:100%}.stack>i:first-child{border-radius:4px 0 0 4px}.stack>i:last-child{border-radius:0 4px 4px 0}
+.key{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:8px}.c1{background:var(--blue)}.c2{background:var(--aqua)}.c3{background:var(--orange)}.c4{background:var(--grey)}
+@media (forced-colors:active){.track>i,.stack>i,.key{forced-color-adjust:none}}
+svg{display:block;width:100%;height:96px;margin-top:10px;touch-action:none}.plot{fill:none;stroke:var(--blue);stroke-width:2;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke}.rule{stroke:var(--line);stroke-width:1;vector-effect:non-scaling-stroke}.at{stroke:var(--soft);stroke-width:1;vector-effect:non-scaling-stroke}
+.ends{display:flex;justify-content:space-between}
+.wide{overflow-x:auto}table{border-collapse:collapse;font-size:13px;width:100%}th,td{text-align:right;padding:5px 8px;border-bottom:1px solid var(--line);white-space:nowrap}th:first-child,td:first-child{text-align:left}th{color:var(--soft);font-weight:600}.words td{text-align:left;white-space:normal}.words td:last-child{text-align:right;font-weight:600}
+fieldset{border:0;padding:0;margin:16px 0 0;display:flex;flex-wrap:wrap;gap:4px 18px}legend{float:left;font-weight:600;margin-right:18px;padding:0}label{display:inline-flex;align-items:center;gap:6px;min-height:32px}
+#notice{margin-top:12px;border-left:4px solid var(--orange)}
+</style>
+</head>
+<body>
+<main>
+<header><h1 data-t="title">Live statistics</h1><span id="model" class="soft"></span><span id="state" role="status"></span><select id="lang" aria-label="Language, taal, langue, lingua"><option value="en">English</option><option value="nl">Nederlands</option><option value="fr">Français</option><option value="it">Italiano</option></select><button id="pause" type="button" aria-pressed="false">Pause</button></header>
+<p id="cost" class="soft small" data-t="cost">With Gemma no loss of speed could be measured while this page was open. For a clean measurement it is still better to close it, or to choose “only after an answer” below.</p>
+<p id="again" class="small" hidden></p>
+<section id="notice" hidden><p id="noticeText"></p><form id="keyForm" hidden><label for="key" data-t="keyLabel">Key of the engine</label><br><input id="key" type="password" autocomplete="off" spellcheck="false"> <button type="submit" data-t="openKey">Open</button></form></section>
+<div class="grid">
+ <section aria-labelledby="h1"><h2 id="h1" data-t="h1">Speed</h2><div id="speed" class="old">&ndash;</div><div id="unit">tokens per second</div><p id="mean" class="soft small"></p>
+  <svg id="chart" viewBox="0 0 600 96" preserveAspectRatio="none" role="img" aria-labelledby="chartText"><line class="rule" x1="0" x2="600" y1="95" y2="95"/><line class="rule" x1="0" x2="600" y1="4" y2="4"/><path id="path" class="plot" d=""/><line id="cross" class="at" y1="0" y2="96" x1="-9" x2="-9"/></svg>
+  <div class="ends soft small"><span id="chartText">Last minute</span><span id="top"></span></div>
+  <details id="lineTable" class="small"><summary data-t="asTable">Show as a table</summary><div class="wide"><table><thead><tr><th scope="col" data-t="ago">How long ago</th><th scope="col" data-t="perSec">Tokens per second</th></tr></thead><tbody id="lineRows"></tbody></table></div></details></section>
+ <section aria-labelledby="h2"><h2 id="h2" data-t="h2">Right now</h2><div id="phase">&ndash;</div><ol class="steps" id="steps"><li data-p="reading" data-t="s1">Reads</li><li data-p="thinking" data-t="s2">Thinks</li><li data-p="writing" data-t="s3">Writes</li><li data-p="idle" data-t="s4">Done</li></ol>
+  <div id="progress" hidden><div class="track" role="progressbar" data-a="readBar" aria-label="How much of your question has been read" aria-valuemin="0" aria-valuemax="100" id="readBar"><i></i></div><p id="readText" class="small soft"></p></div>
+  <p id="doing"></p><p id="firstWord"></p><p id="queue" class="soft"></p></section>
+ <section aria-labelledby="h3"><h2 id="h3" data-t="h3">Where does the time go?</h2><p id="wordTime"></p>
+  <div class="bars" id="bars"><span data-t="gpu">Computing (GPU)</span><div class="track"><i id="b0"></i></div><b id="v0"></b><span class="s" data-t="ssd">Waiting for the SSD</span><div class="track ssd s"><i id="b1"></i></div><b id="v1" class="s"></b><span class="g" data-t="ahead">Guessing ahead</span><div class="track g"><i id="b2"></i></div><b id="v2" class="g"></b><span data-t="rest">Other</span><div class="track"><i id="b3"></i></div><b id="v3"></b></div>
+  <p id="timeNote" class="soft small" style="margin-top:10px"></p></section>
+ <section aria-labelledby="h4"><h2 id="h4" data-t="h4">Memory and heat</h2><p id="gpuText"></p><div class="track" role="img" aria-labelledby="gpuText"><i id="gpuBar"></i></div><p class="soft small" style="margin-top:8px" data-t="onPurpose">The model uses almost all the memory it is allowed to use, on purpose.</p><p id="swap"></p><p id="heat"></p></section>
+</div>
+<details class="card" id="inner"><summary data-t="inner">How it works</summary><p id="how" style="margin-top:10px"></p>
+ <div id="experts"><h3 data-t="from">Where did the experts come from?</h3><p id="expertsOf" class="soft small"></p><div class="stack" id="stack" role="img" data-a="stack" aria-label="Shares of the experts, see the table below"><i class="c1"></i><i class="c2"></i><i class="c3"></i><i class="c4"></i></div>
+  <table class="words"><tbody><tr><td><span class="key c1"></span><span data-t="x0">Already in memory</span></td><td id="e0"></td></tr><tr><td><span class="key c2"></span><span data-t="x1">Fetched from the SSD ahead of time</span></td><td id="e1"></td></tr><tr><td><span class="key c3"></span><span data-t="x2">Fetched only when needed</span></td><td id="e2"></td></tr><tr id="skipRow"><td><span class="key c4"></span><span data-t="x3">Skipped</span></td><td id="e3"></td></tr></tbody></table><p id="skipNote" class="soft small" style="margin-top:8px" data-t="skipNote">Skipped experts mattered little for that word and were not ready in memory. This makes the model write about twice as fast, with a small loss of quality.</p></div>
+ <h3 data-t="ahead">Guessing ahead</h3><p id="guess"></p><div class="track" id="guessTrack" role="img" aria-labelledby="guess"><i id="guessBar"></i></div></details>
+<details class="card" id="past"><summary data-t="past">Latest answers</summary><p id="noPast" class="soft" style="margin-top:10px" data-t="noPast">No answers yet since the model was started.</p><div class="wide" id="pastTable" hidden><table><thead><tr><th scope="col" data-t="c0">Time</th><th scope="col" data-t="c1">Read</th><th scope="col" data-t="c2">Remembered</th><th scope="col" data-t="c3">First word</th><th scope="col" data-t="c4">Written</th><th scope="col" data-t="c5">Per second</th><th scope="col" data-t="c6">SSD wait</th><th scope="col" data-t="c7">Guessed right</th><th scope="col" data-t="c8">End</th></tr></thead><tbody id="rows"></tbody></table></div></details>
+<fieldset><legend data-t="rate">Refresh</legend><label><input type="radio" name="rate" value="1" checked> <span data-t="r1">every second</span></label><label><input type="radio" name="rate" value="5"> <span data-t="r5">every 5 seconds</span></label><label><input type="radio" name="rate" value="0"> <span data-t="r0">only after an answer</span></label></fieldset>
+<p class="soft small" style="margin-top:10px" data-t="foot">Numbers only, no text of your chats. Everything here disappears when the model stops. A token is about three quarters of a word. For Prometheus: /metrics.</p>
+</main>
+<script>
+"use strict";
+// Every sentence in English, Dutch, French and Italian; {0}, {1} ... are filled in.
+const LANGS = ["en", "nl", "fr", "it"], LOCALE = ["en-GB", "nl-BE", "fr-FR", "it-IT"], TEXT = {
+  "title": ["Live statistics", "Meetscherm", "Statistiques en direct", "Statistiche in tempo reale"],
+  "cost": ["With Gemma no loss of speed could be measured while this page was open. For a clean measurement it is still better to close it, or to choose “only after an answer” below.", "Met Gemma was geen snelheidsverlies te meten terwijl dit scherm open stond. Voor een zuivere meting kun je het toch beter sluiten, of onderaan “alleen na een antwoord” kiezen.", "Avec Gemma, aucune perte de vitesse n’a pu être mesurée quand cette page était ouverte. Pour une mesure nette, mieux vaut quand même la fermer ou choisir « seulement après une réponse » en bas.", "Con Gemma non è stata misurata alcuna perdita di velocità con questa pagina aperta. Per una misura pulita è comunque meglio chiuderla, oppure scegliere “solo dopo una risposta” in basso."],
+  "keyLabel": ["Key of the engine", "Sleutel van de engine", "Clé du moteur", "Chiave del motore"],
+  "openKey": ["Open", "Open", "Ouvrir", "Apri"],
+  "h1": ["Speed", "Snelheid", "Vitesse", "Velocità"],
+  "h2": ["Right now", "Nu bezig", "En ce moment", "In questo momento"],
+  "h3": ["Where does the time go?", "Waar gaat de tijd heen?", "Où passe le temps ?", "Dove va il tempo?"],
+  "h4": ["Memory and heat", "Geheugen en warmte", "Mémoire et chaleur", "Memoria e calore"],
+  "asTable": ["Show as a table", "Toon als tabel", "Afficher en tableau", "Mostra come tabella"],
+  "ago": ["How long ago", "Hoe lang geleden", "Il y a", "Quanto tempo fa"],
+  "perSec": ["Tokens per second", "Woorddelen per seconde", "Tokens par seconde", "Token al secondo"],
+  "s1": ["Reads", "Leest", "Lit", "Legge"],
+  "s2": ["Thinks", "Denkt na", "Réfléchit", "Riflette"],
+  "s3": ["Writes", "Schrijft", "Écrit", "Scrive"],
+  "s4": ["Done", "Klaar", "Terminé", "Finito"],
+  "readBar": ["How much of your question has been read", "Hoeveel van je vraag gelezen is", "Part de votre question déjà lue", "Quanto della tua domanda è stato letto"],
+  "gpu": ["Computing (GPU)", "Rekenen (GPU)", "Calcul (GPU)", "Calcolo (GPU)"],
+  "ssd": ["Waiting for the SSD", "Wachten op de SSD", "Attente du SSD", "Attesa dell’SSD"],
+  "ahead": ["Guessing ahead", "Vooruit raden", "Anticipation", "Previsione"],
+  "rest": ["Other", "Overig", "Autre", "Altro"],
+  "onPurpose": ["The model uses almost all the memory it is allowed to use, on purpose.", "Het model gebruikt met opzet bijna al het geheugen dat het mag gebruiken.", "Le modèle utilise volontairement presque toute la mémoire à laquelle il a droit.", "Il modello usa di proposito quasi tutta la memoria che gli è concessa."],
+  "inner": ["How it works", "Zo werkt het", "Comment ça marche", "Come funziona"],
+  "from": ["Where did the experts come from?", "Waar kwamen de experts vandaan?", "D’où venaient les experts ?", "Da dove venivano gli esperti?"],
+  "stack": ["Shares of the experts, see the table below", "Verdeling van de experts, zie de tabel hieronder", "Répartition des experts, voir le tableau ci-dessous", "Ripartizione degli esperti, vedi la tabella sotto"],
+  "x0": ["Already in memory", "Lag al in het geheugen", "Déjà en mémoire", "Già in memoria"],
+  "x1": ["Fetched from the SSD ahead of time", "Op tijd vooraf van de SSD gehaald", "Chargés du SSD à l’avance", "Caricati dall’SSD in anticipo"],
+  "x2": ["Fetched only when needed", "Pas gehaald toen hij nodig was", "Chargés seulement au moment voulu", "Caricati solo quando servivano"],
+  "x3": ["Skipped", "Overgeslagen", "Ignorés", "Saltati"],
+  "skipNote": ["Skipped experts mattered little for that word and were not ready in memory. This makes the model write about twice as fast, with a small loss of quality.", "Overgeslagen experts telden voor dit woord weinig mee en lagen niet klaar in het geheugen. Zo schrijft dit model ongeveer twee keer zo snel, met een klein verlies in kwaliteit.", "Les experts ignorés comptaient peu pour ce mot et n’étaient pas prêts en mémoire. Le modèle écrit ainsi environ deux fois plus vite, avec une petite perte de qualité.", "Gli esperti saltati contavano poco per quella parola e non erano pronti in memoria. Così il modello scrive circa due volte più veloce, con una piccola perdita di qualità."],
+  "past": ["Latest answers", "Laatste antwoorden", "Dernières réponses", "Ultime risposte"],
+  "noPast": ["No answers yet since the model was started.", "Nog geen antwoorden sinds het model is gestart.", "Pas encore de réponse depuis le démarrage du modèle.", "Ancora nessuna risposta dall’avvio del modello."],
+  "c0": ["Time", "Tijd", "Heure", "Ora"],
+  "c1": ["Read", "Gelezen", "Lus", "Letti"],
+  "c2": ["Remembered", "Onthouden", "Retenus", "Ricordati"],
+  "c3": ["First word", "Eerste woord", "Premier mot", "Prima parola"],
+  "c4": ["Written", "Geschreven", "Écrits", "Scritti"],
+  "c5": ["Per second", "Per seconde", "Par seconde", "Al secondo"],
+  "c6": ["SSD wait", "SSD-wacht", "Attente SSD", "Attesa SSD"],
+  "c7": ["Guessed right", "Goed geraden", "Bien devinés", "Indovinati"],
+  "c8": ["End", "Einde", "Fin", "Fine"],
+  "rate": ["Refresh", "Verversen", "Actualiser", "Aggiorna"],
+  "r1": ["every second", "elke seconde", "chaque seconde", "ogni secondo"],
+  "r5": ["every 5 seconds", "elke 5 seconden", "toutes les 5 secondes", "ogni 5 secondi"],
+  "r0": ["only after an answer", "alleen na een antwoord", "seulement après une réponse", "solo dopo una risposta"],
+  "foot": ["Numbers only, no text of your chats. Everything here disappears when the model stops. A token is about three quarters of a word. For Prometheus: /metrics.", "Alleen getallen, geen tekst van je gesprekken. Alles hier verdwijnt als het model stopt. Een woorddeel (token) is ongeveer driekwart woord. Voor Prometheus: /metrics.", "Uniquement des chiffres, aucun texte de vos conversations. Tout disparaît quand le modèle s’arrête. Un token correspond à environ trois quarts d’un mot. Pour Prometheus : /metrics.", "Solo numeri, nessun testo delle tue conversazioni. Tutto sparisce quando il modello si ferma. Un token è circa tre quarti di parola. Per Prometheus: /metrics."],
+  "pause": ["Pause", "Pauzeer", "Pause", "Pausa"],
+  "resume": ["Resume", "Ga verder", "Reprendre", "Riprendi"],
+  "idle": ["At rest", "In rust", "Au repos", "A riposo"],
+  "reading": ["Reading your question", "Leest je vraag", "Lit votre question", "Legge la tua domanda"],
+  "thinking": ["Thinking", "Denkt na", "Réfléchit", "Riflette"],
+  "writing": ["Writing", "Schrijft", "Écrit", "Scrive"],
+  "tool": ["Asking for a tool", "Vraagt een hulpmiddel aan", "Demande un outil", "Chiede uno strumento"],
+  "preparing": ["Preparing for the next question", "Zet de volgende vraag klaar", "Prépare la question suivante", "Prepara la domanda successiva"],
+  "stop": ["done", "klaar", "terminé", "finito"],
+  "length": ["too long, stopped", "te lang, gestopt", "trop long, arrêté", "troppo lunga, fermata"],
+  "tool_calls": ["tool", "hulpmiddel", "outil", "strumento"],
+  "cancelled": ["cancelled", "afgebroken", "interrompu", "interrotta"],
+  "error": ["error", "fout", "erreur", "errore"],
+  "heat0": ["✓ Normal", "✓ Normaal", "✓ Normale", "✓ Normale"],
+  "heat1": ["▲ A little warmer", "▲ Iets warmer", "▲ Un peu plus chaud", "▲ Un po’ più caldo"],
+  "heat2": ["▲ Hot: the Mac may slow down", "▲ Heet: de Mac kan trager worden", "▲ Chaud : le Mac peut ralentir", "▲ Caldo: il Mac può rallentare"],
+  "heat3": ["■ Too hot: let the Mac cool down", "■ Te heet: laat de Mac even afkoelen", "■ Trop chaud : laissez refroidir le Mac", "■ Troppo caldo: lascia raffreddare il Mac"],
+  "heat": ["Heat: {0}", "Warmte: {0}", "Chaleur : {0}", "Calore: {0}"],
+  "na": ["not available", "niet beschikbaar", "non disponible", "non disponibile"],
+  "fast": [" (fast mode)", " (snelle stand)", " (mode rapide)", " (modalità veloce)"],
+  "unit": ["tokens per second", "woorddelen per seconde (tokens/s)", "tokens par seconde", "token al secondo"],
+  "lastS": [", last {0} seconds", ", laatste {0} seconden", ", {0} dernières secondes", ", ultimi {0} secondi"],
+  "thisA": [", this answer", ", dit antwoord", ", cette réponse", ", questa risposta"],
+  "lastA": [", last answer", ", laatste antwoord", ", dernière réponse", ", ultima risposta"],
+  "ask": ["Ask a question and the speed appears here.", "Stel een vraag, dan zie je hier de snelheid.", "Posez une question et la vitesse s’affichera ici.", "Fai una domanda e qui vedrai la velocità."],
+  "meanThis": ["This answer: {0} on average, {1} tokens", "Dit antwoord: {0} gemiddeld, {1} woorddelen", "Cette réponse : {0} en moyenne, {1} tokens", "Questa risposta: {0} in media, {1} token"],
+  "meanLast": ["Last answer: {0} on average, {1} tokens", "Laatste antwoord: {0} gemiddeld, {1} woorddelen", "Dernière réponse : {0} en moyenne, {1} tokens", "Ultima risposta: {0} in media, {1} token"],
+  "readOf": ["{0} of {1} tokens", "{0} van {1} woorddelen", "{0} tokens sur {1}", "{0} token su {1}"],
+  "keptOf": [", of which {0} remembered from before", ", waarvan {0} onthouden van eerder", ", dont {0} retenus d’avant", ", di cui {0} ricordati da prima"],
+  "lastAt": ["Last answer at {0}.", "Laatste antwoord om {0}.", "Dernière réponse à {0}.", "Ultima risposta alle {0}."],
+  "readFor": ["reading for {0} s", "{0} s bezig met lezen", "lecture depuis {0} s", "legge da {0} s"],
+  "wrote": ["{0} tokens in {2} s", "{0} woorddelen, {2} s bezig", "{0} tokens en {2} s", "{0} token in {2} s"],
+  "wroteT": ["{0} tokens, {1} of them thinking, in {2} s", "{0} woorddelen, waarvan {1} nadenken, {2} s bezig", "{0} tokens, dont {1} de réflexion, en {2} s", "{0} token, di cui {1} di riflessione, in {2} s"],
+  "firstA": ["First word of the answer after {0} s.", "Eerste woord van het antwoord na {0} s.", "Premier mot de la réponse après {0} s.", "Prima parola della risposta dopo {0} s."],
+  "queued": [" Of that, {0} s waiting for another answer.", " Daarvan {0} s gewacht op een ander antwoord.", " Dont {0} s d’attente d’une autre réponse.", " Di cui {0} s in attesa di un’altra risposta."],
+  "thinkAt": ["Thinking began after {0} s.", "Het nadenken begon na {0} s.", "La réflexion a commencé après {0} s.", "La riflessione è iniziata dopo {0} s."],
+  "firstAt": ["The first token came after {0} s.", "Het eerste woorddeel kwam na {0} s.", "Le premier token est arrivé après {0} s.", "Il primo token è arrivato dopo {0} s."],
+  "q0": ["No other question is waiting.", "Er wacht geen andere vraag.", "Aucune autre question en attente.", "Nessun’altra domanda in attesa."],
+  "q1": ["1 question is waiting its turn.", "1 vraag wacht op zijn beurt.", "1 question attend son tour.", "1 domanda aspetta il suo turno."],
+  "qn": ["{0} questions are waiting their turn.", "{0} vragen wachten op hun beurt.", "{0} questions attendent leur tour.", "{0} domande aspettano il loro turno."],
+  "wordNow": ["A token now takes {0} ms:", "Een woorddeel kost nu {0} ms:", "Un token prend maintenant {0} ms :", "Un token richiede ora {0} ms:"],
+  "wordLast": ["In the last answer a token took {0} ms:", "Een woorddeel kostte in het laatste antwoord {0} ms:", "Dans la dernière réponse, un token a pris {0} ms :", "Nell’ultima risposta un token ha richiesto {0} ms:"],
+  "noWord": ["Once an answer has been written, you see the parts here.", "Zodra er een antwoord geschreven is, zie je hier de verdeling.", "Dès qu’une réponse aura été écrite, vous verrez ici la répartition.", "Appena scritta una risposta, qui vedrai la ripartizione."],
+  "upper": ["The SSD wait is at most this much: sometimes the GPU goes on while data is being read.", "Wachten op de SSD is hoogstens zoveel: soms werkt de GPU door terwijl er gelezen wordt.", "L’attente du SSD est un maximum : parfois le GPU continue pendant la lecture.", "L’attesa dell’SSD è un massimo: a volte la GPU continua durante la lettura."],
+  "fits": ["This model fits in memory completely, so it does not wait for the SSD.", "Dit model past helemaal in het geheugen, dus het wacht niet op de SSD.", "Ce modèle tient entièrement en mémoire, il n’attend donc pas le SSD.", "Questo modello sta tutto in memoria, quindi non aspetta l’SSD."],
+  "mem": ["Model in memory: {0} of {1} GB", "Model in het geheugen: {0} van {1} GB", "Modèle en mémoire : {0} sur {1} Go", "Modello in memoria: {0} di {1} GB"],
+  "noMem": ["Memory: not available", "Geheugen: niet beschikbaar", "Mémoire : non disponible", "Memoria: non disponibile"],
+  "swap": ["Swap of the Mac: {0} GB", "Wisselgeheugen van de Mac: {0} GB", "Mémoire d’échange du Mac : {0} Go", "Memoria di swap del Mac: {0} GB"],
+  "swapUp": [". ▲ The Mac is moving memory to the disk. Close other heavy programs.", ". ▲ De Mac zet geheugen op de schijf. Sluit andere zware programma’s.", ". ▲ Le Mac déplace de la mémoire sur le disque. Fermez les autres programmes lourds.", ". ▲ Il Mac sta spostando memoria sul disco. Chiudi gli altri programmi pesanti."],
+  "minute": ["Last minute: lowest {0}, highest {1}", "Laatste minuut: laagste {0}, hoogste {1}", "Dernière minute : minimum {0}, maximum {1}", "Ultimo minuto: minimo {0}, massimo {1}"],
+  "noMinute": ["Last minute: nothing measured", "Laatste minuut: niets gemeten", "Dernière minute : rien de mesuré", "Ultimo minuto: niente di misurato"],
+  "edge": ["top edge: {0}", "bovenrand: {0}", "bord supérieur : {0}", "bordo superiore: {0}"],
+  "point": ["{0} s ago: {1} per second", "{0} s geleden: {1} per seconde", "il y a {0} s : {1} par seconde", "{0} s fa: {1} al secondo"],
+  "dense": ["The model consists of {0} layers. Every new token passes through all of them. This model has no experts: everything always takes part and fits in memory.", "Het model bestaat uit {0} lagen. Elk nieuw woorddeel gaat door al die lagen. Dit model heeft geen experts: alles doet altijd mee en past in het geheugen.", "Le modèle se compose de {0} couches. Chaque nouveau token les traverse toutes. Ce modèle n’a pas d’experts : tout participe toujours et tient en mémoire.", "Il modello è composto da {0} strati. Ogni nuovo token li attraversa tutti. Questo modello non ha esperti: tutto partecipa sempre e sta in memoria."],
+  "how": ["{0} of the {1} layers have {2} experts each: parts of the model that only take part when needed. For each token such a layer picks {3}. Together there are {4}; {5} of them fit in memory at once.", "{0} van de {1} lagen hebben elk {2} experts: delen van het model die alleen meedoen als ze nodig zijn. Per woorddeel kiest zo’n laag er {3}. Samen zijn het er {4}; daarvan passen er {5} tegelijk in het geheugen.", "{0} des {1} couches ont chacune {2} experts : des parties du modèle qui ne participent que si nécessaire. Pour chaque token, une telle couche en choisit {3}. Il y en a {4} au total, dont {5} tiennent en mémoire à la fois.", "{0} dei {1} strati hanno {2} esperti ciascuno: parti del modello che partecipano solo quando servono. Per ogni token uno di questi strati ne sceglie {3}. In tutto sono {4}; di questi, {5} stanno in memoria insieme."],
+  "howSsd": [" The rest comes from the SSD when needed.", " De rest komt van de SSD als hij nodig is.", " Le reste vient du SSD si nécessaire.", " Il resto arriva dall’SSD quando serve."],
+  "ofThis": ["This answer, while it is being written.", "Dit antwoord, terwijl het geschreven wordt.", "Cette réponse, pendant son écriture.", "Questa risposta, mentre viene scritta."],
+  "ofLast": ["Last answer, while it was being written.", "Laatste antwoord, terwijl het geschreven werd.", "Dernière réponse, pendant son écriture.", "Ultima risposta, mentre veniva scritta."],
+  "noGuess": ["This model does not guess ahead.", "Dit model raadt niet vooruit.", "Ce modèle n’anticipe pas.", "Questo modello non fa previsioni."],
+  "guess": ["A helper guesses the next tokens; the big model checks them in one go.", "Een hulpmodel raadt de volgende woorddelen; het grote model kijkt ze in één keer na.", "Un assistant devine les tokens suivants ; le grand modèle les vérifie en une fois.", "Un assistente indovina i token successivi; il modello grande li controlla in una volta."],
+  "guessed": [" Guessed right: {0} ({1} of {2}). On average {3} tokens per step.", " Goed geraden: {0} ({1} van {2}). Gemiddeld {3} woorddelen per stap.", " Bien devinés : {0} ({1} sur {2}). En moyenne {3} tokens par étape.", " Indovinati: {0} ({1} su {2}). In media {3} token per passo."],
+  "guessOff": ["Guessing was paused: it gained nothing on this text.", "Raden stond stil: het leverde bij deze tekst niets op.", "L’anticipation était en pause : elle n’apportait rien pour ce texte.", "La previsione era in pausa: con questo testo non portava vantaggi."],
+  "restarted": ["The model was restarted at {0}.", "Het model is opnieuw gestart om {0}.", "Le modèle a été redémarré à {0}.", "Il modello è stato riavviato alle {0}."],
+  "n_none": ["", "", "", ""],
+  "st_ok": ["Connected", "Verbonden", "Connecté", "Connesso"],
+  "st_demo": ["Example with made-up figures", "Voorbeeld met verzonnen cijfers", "Exemple avec des chiffres fictifs", "Esempio con cifre inventate"],
+  "st_key": ["Key needed", "Sleutel nodig", "Clé requise", "Serve la chiave"],
+  "st_off": ["Off", "Uit", "Désactivé", "Disattivato"],
+  "st_version": ["Different version", "Andere versie", "Autre version", "Altra versione"],
+  "st_gone": ["No connection", "Geen verbinding", "Pas de connexion", "Nessuna connessione"],
+  "st_paused": ["Paused", "Gepauzeerd", "En pause", "In pausa"],
+  "n_badKey": ["This key is not right.", "Deze sleutel klopt niet.", "Cette clé n’est pas correcte.", "Questa chiave non è corretta."],
+  "n_key": ["This engine is protected with a key. The key is not stored anywhere.", "Deze engine is beveiligd met een sleutel. Die wordt nergens bewaard.", "Ce moteur est protégé par une clé. Elle n’est conservée nulle part.", "Questo motore è protetto da una chiave, che non viene salvata da nessuna parte."],
+  "n_off": ["Live statistics are off. Start the model with --stats on.", "Het meetscherm staat uit. Start het model met --stats on.", "Les statistiques sont désactivées. Démarrez le modèle avec --stats on.", "Le statistiche sono disattivate. Avvia il modello con --stats on."],
+  "n_version": ["This page does not match this version of the engine. Reload the page.", "Deze pagina past niet bij deze versie van de engine. Ververs de pagina.", "Cette page ne correspond pas à cette version du moteur. Rechargez la page.", "Questa pagina non corrisponde a questa versione del motore. Ricarica la pagina."],
+  "n_gone": ["The model is no longer running. Start it again; this page then reconnects by itself.", "Het model draait niet meer. Start het opnieuw; dit scherm maakt dan zelf weer verbinding.", "Le modèle ne tourne plus. Redémarrez-le ; cette page se reconnectera d’elle-même.", "Il modello non è più in esecuzione. Riavvialo; questa pagina si ricollegherà da sola."]
+};
+let at = 0; const L = (k, ...v) => (TEXT[k] || [k, k, k, k])[at].replace(/\{(\d)\}/g, (_, i) => v[i]);
+const $ = id => document.getElementById(id), num = (x, n = 1) => Number(x).toLocaleString(LOCALE[at], {minimumFractionDigits: n, maximumFractionDigits: n}), pct = (a, b, n = 0) => b > 0 ? (a / b).toLocaleString(LOCALE[at], {style: "percent", minimumFractionDigits: n, maximumFractionDigits: n}) : "\u2013";
+const put = (id, t) => { const e = $(id); if (e.textContent !== t) e.textContent = t; }, show = (id, on) => { if ($(id).hidden === on) $(id).hidden = !on; }, wide = (id, share) => { const w = (100 * Math.min(1, Math.max(0, share || 0))).toFixed(1) + "%", e = $(id); if (e.style.width !== w) e.style.width = w; };
+let snap = null, settled = false, rate = 1, paused = false, key = "", timer = 0, fails = 0, last = null, seen = [], line = [], started = 0, swap0 = null, busy = false, turn = 0;
+let said = ["", "", false, ""], sticky = 0;
+
+function state(ok, k) { said[0] = ok; said[1] = k; put("state", (ok ? "\u25CF " : "\u25CB ") + L(k)); }
+function notice(k, wantKey) { said[3] = k; show("notice", !!k); put("noticeText", k ? L(k) : ""); show("keyForm", !!wantKey); }
+
+// The change over the last `s` seconds (d.s: how many it really were); null when no step of the model ended in it, or when nobody looked for a while.
+function over(s) { const b = seen[seen.length - 1]; let a = null; for (let i = seen.length - 2; i >= 0; i--) { a = seen[i]; if (b.t - a.t >= s - .3) break; } if (!a || b.t - a.t > s + 5 || b.x.rounds <= a.x.rounds || b.x.write_s <= a.x.write_s) return null; const d = {s: Math.round(b.t - a.t)}; for (const k in b.x) if (typeof b.x[k] === "number") d[k] = b.x[k] - a.x[k]; return d; }
+function shownOf(d) { return d.now.open && d.now.out > 1 ? d.now : d.answers[0]; }      // the answer that is being written, or else the last one
+
+function draw(d, redo) {      // redo: the same figures again, in another language
+  const now = d.now, m = d.model, t = performance.now() / 1000, work = now.open;
+  if (started && started !== d.started) { seen = []; line = []; swap0 = null; sticky = d.started; show("again", true); } started = d.started; if (sticky) put("again", L("restarted", clock(sticky)));
+  if (!redo) seen.push({t, x: d.total}); const before = seen[seen.length - 2], step_ = before && d.total.rounds > before.x.rounds; while (seen.length > 2 && t - seen[1].t > 12) seen.shift();
+  const live = over(3), pace = live ? live.out / live.write_s : null, speed = work ? pace : null, ended = d.answers[0], shown = shownOf(d);
+  if (!redo) line.push({t, v: step_ ? pace : null}); while (line.length && t - line[0].t > 60) line.shift();
+  put("model", m.name + (m.fast ? L("fast") : ""));
+  const big = speed ?? (shown && shown.write_s > 0 && shown.out > 1 ? shown.out / shown.write_s : null); put("speed", big === null ? "\u2013" : num(big)); $("speed").className = speed === null ? "old" : "";
+  put("unit", L("unit") + (speed !== null ? L("lastS", live.s) : big !== null ? L(shown === now ? "thisA" : "lastA") : ""));
+  put("mean", !shown ? L("ask") : L(shown === now ? "meanThis" : "meanLast", shown.write_s > 0 ? num(shown.out / shown.write_s) : "\u2013", num(shown.out, 0))); chart();
+  // what it is doing
+  put("phase", L(now.phase)); const step = now.phase === "tool" ? "writing" : now.phase === "preparing" ? "idle" : now.phase; for (const li of $("steps").children) { const on = li.dataset.p === step; if (on !== li.hasAttribute("aria-current")) on ? li.setAttribute("aria-current", "step") : li.removeAttribute("aria-current"); }
+  const reading = now.phase === "reading"; show("progress", reading); if (reading) { const p = now.prompt ? now.done / now.prompt : 0; wideIn("readBar", p); $("readBar").setAttribute("aria-valuenow", Math.round(100 * p)); put("readText", L("readOf", num(now.done, 0), num(now.prompt, 0)) + (now.kept + now.from_disk ? L("keptOf", num(now.kept + now.from_disk, 0)) : "")); }
+  put("doing", !work ? (ended ? L("lastAt", clock(ended.at)) : "") : reading ? L("readFor", num(now.phase_s, 0)) : L(now.thought ? "wroteT" : "wrote", num(now.out, 0), num(now.thought, 0), num(now.write_s, 0)));
+  const f = work ? now : ended; put("firstWord", !f ? "" : f.answer_s ? L("firstA", num(f.answer_s)) + (f.queued_s > .5 ? L("queued", num(f.queued_s)) : "") : work && f.first_s ? L(f.thought ? "thinkAt" : "firstAt", num(f.first_s)) : "");
+  put("queue", now.waiting ? now.waiting === 1 ? L("q1") : L("qn", now.waiting) : L("q0"));
+  // time per word
+  const w = work ? over(5) || (now.rounds ? now : ended) : ended, ok = w && w.out > 0 && w.rounds > 0; show("bars", !!ok); put("wordTime", ok ? L(work && w !== ended ? "wordNow" : "wordLast", num(1000 * w.write_s / w.out)) : L("noWord"));
+  if (ok) { const v = [w.gpu_span_s - w.ssd_wait_s, w.ssd_wait_s, w.guess_s, w.write_s - w.gpu_span_s - w.guess_s].map(x => 1000 * x / w.out), top = Math.max(...v); v.forEach((x, i) => { wide("b" + i, x / top); put("v" + i, num(x) + " ms"); }); }
+  for (const e of $("bars").querySelectorAll(".s")) e.hidden = !m.streams; for (const e of $("bars").querySelectorAll(".g")) e.hidden = !m.guesses;
+  put("timeNote", L(m.streams ? "upper" : "fits"));
+  // memory
+  const c = d.machine, gb = x => num(x / 1e9); put("gpuText", c.gpu && c.gpu_limit ? L("mem", gb(c.gpu), gb(c.gpu_limit)) : L("noMem")); wide("gpuBar", c.gpu / c.gpu_limit); if (swap0 === null && c.swap !== undefined) swap0 = c.swap;
+  put("swap", c.swap === undefined ? "" : L("swap", gb(c.swap)) + (c.swap - swap0 > 5e8 ? L("swapUp") : "")); put("heat", L("heat", L(c.thermal >= 0 && c.thermal <= 3 ? "heat" + c.thermal : "na")));
+  fold(d);
+}
+function fold(d) { if ($("inner").open) inside(d.model, shownOf(d), d); if ($("past").open) past(d); }
+function wideIn(id, share) { const e = $(id).firstElementChild, w = (100 * share).toFixed(1) + "%"; if (e.style.width !== w) e.style.width = w; }
+function clock(s) { return new Date(s * 1000).toLocaleTimeString(LOCALE[at], {hour: "2-digit", minute: "2-digit"}); }
+function chart() { const t = performance.now() / 1000, vs = line.filter(p => p.v !== null).map(p => p.v), step = 10, top = Math.max(step, Math.ceil(Math.max(0, ...vs) / step) * step); let s = "", on = false; for (const p of line) { if (p.v === null) { on = false; continue; } const x = (600 - (t - p.t) * 10).toFixed(1), y = (95 - 91 * p.v / top).toFixed(1); s += on ? "L" + x + " " + y : "M" + x + " " + y + "h.1"; on = true; } if ($("path").getAttribute("d") !== s) $("path").setAttribute("d", s);
+  put("chartText", vs.length ? L("minute", num(Math.min(...vs)), num(Math.max(...vs))) : L("noMinute")); put("top", L("edge", top));
+  if ($("lineTable").open) { const b = $("lineRows"); b.replaceChildren(...line.filter(p => p.v !== null).reverse().map(p => row([Math.round(t - p.t) + " s", num(p.v)]))); } }
+function row(cells) { const r = document.createElement("tr"); for (const c of cells) { const x = document.createElement("td"); x.textContent = c; r.append(x); } return r; }
+function inside(m, a, d) {
+  put("how", !m.experts ? L("dense", m.layers) : L("how", m.expert_layers, m.layers, m.per_layer, m.per_word, num(m.expert_layers * m.per_layer, 0), num(Math.min(m.slots, m.expert_layers * m.per_layer), 0)) + (m.streams ? L("howSsd") : ""));
+  show("experts", m.streams && !!a && a.chosen > 0); if (m.streams && a && a.chosen > 0) { const v = [a.chosen - a.skipped - a.misses - a.ahead, a.ahead, a.misses, a.skipped]; put("expertsOf", L(a === d.now ? "ofThis" : "ofLast")); [...$("stack").children].forEach((e, i) => { const g = (v[i] / a.chosen).toFixed(4); if (e.style.flexGrow !== g) { e.style.flexGrow = g; e.style.flexBasis = "0"; } e.hidden = !v[i]; put("e" + i, pct(v[i], a.chosen, 1)); }); show("skipRow", m.fast); show("skipNote", m.fast); }
+  put("guess", !m.guesses ? L("noGuess") : !a || !a.rounds ? L("guess") : a.drafted ? L("guess") + L("guessed", pct(a.accepted, a.drafted), num(a.accepted, 0), num(a.drafted, 0), num(a.out / a.rounds)) : L("guessOff")); show("guessTrack", !!(m.guesses && a && a.drafted)); wide("guessBar", a && a.drafted ? a.accepted / a.drafted : 0);
+}
+let pastId = -1;
+function past(d) { const top = d.answers[0] ? d.answers[0].id : 0, id = d.started + top; show("noPast", !top); show("pastTable", !!top); if (id === pastId) return; pastId = id; $("rows").replaceChildren(...d.answers.map(a => row([clock(a.at), num(a.read, 0), num(a.kept + a.from_disk, 0), a.answer_s ? num(a.answer_s) + " s" : "\u2013", num(a.out, 0), a.write_s > 0 && a.out > 1 ? num(a.out / a.write_s) : "\u2013", d.model.streams ? pct(a.ssd_wait_all_s, a.write_s) : "\u2013", a.drafted ? pct(a.accepted, a.drafted) : "\u2013", L(a.end)]))); }
+
+function again(ms) { clearTimeout(timer); if (!paused && !document.hidden) timer = setTimeout(poll, ms); }
+async function poll() {
+  if (busy || paused || document.hidden) return; busy = true; const mine = ++turn; let wait = 5000;
+  try { const r = demo ? {ok: true, status: 200, json: async () => demo()} : await fetch("/stats/data", {cache: "no-store", credentials: "omit", headers: key ? {Authorization: "Bearer " + String.fromCharCode(...new TextEncoder().encode(key))} : {}, signal: AbortSignal.timeout(8000)});
+    if (r.status === 401) { state(false, "st_key"); notice(key ? "n_badKey" : "n_key", true); key = ""; busy = false; return; }
+    if (r.status === 404) { state(false, "st_off"); notice("n_off"); again(10000); busy = false; return; }
+    if (!r.ok) throw new Error(r.status); const d = await r.json(); if (d.v !== 1) { state(false, "st_version"); notice("n_version"); busy = false; return; }
+    fails = 0; state(true, demo ? "st_demo" : "st_ok"); notice(""); const id = d.started + ":" + (d.answers[0] ? d.answers[0].id : 0); snap = d; const calm = d.now.phase === "idle"; if (rate || last !== id || (calm && !settled)) { draw(d); settled = calm; } last = id;      /* "only after an answer": once at its end, and once more when the engine has come to rest */ if (rate === 1 && d.now.phase !== "idle") wait = 1000;
+  } catch (e) { fails++; wait = [2000, 5000, 10000][Math.min(fails, 3) - 1]; state(false, "st_gone"); notice("n_gone"); $("speed").className = "old"; }
+  busy = false; if (mine === turn) again(wait);
+}
+document.addEventListener("visibilitychange", () => { clearTimeout(timer); if (!document.hidden) { seen = []; poll(); } });
+$("pause").addEventListener("click", () => { paused = !paused; put("pause", L(paused ? "resume" : "pause")); $("pause").setAttribute("aria-pressed", paused); clearTimeout(timer); if (paused) state(false, "st_paused"); else { seen = []; poll(); } });
+for (const r of document.getElementsByName("rate")) r.addEventListener("change", () => { rate = +r.value; last = null; clearTimeout(timer); poll(); });
+for (const id of ["inner", "past", "lineTable"]) $(id).addEventListener("toggle", () => { if ($(id).open && snap) { fold(snap); chart(); } });
+$("keyForm").addEventListener("submit", e => { e.preventDefault(); key = $("key").value; $("key").value = ""; poll(); });
+$("chart").addEventListener("pointermove", e => { const b = $("chart").getBoundingClientRect(), x = 600 * (e.clientX - b.left) / b.width, t = performance.now() / 1000; let near = null; for (const p of line) if (p.v !== null && (!near || Math.abs(600 - (t - p.t) * 10 - x) < Math.abs(600 - (t - near.t) * 10 - x))) near = p; if (!near) return; const at = (600 - (t - near.t) * 10).toFixed(1); $("cross").setAttribute("x1", at); $("cross").setAttribute("x2", at); put("chartText", L("point", Math.round(t - near.t), num(near.v))); });
+$("chart").addEventListener("pointerleave", () => { $("cross").setAttribute("x1", -9); $("cross").setAttribute("x2", -9); chart(); });
+
+// The language: the choice made here before, or else the first one of the browser that the page knows; /stats?lang=fr sets it too.
+function speak(k) { at = Math.max(0, LANGS.indexOf(k)); document.documentElement.lang = LANGS[at]; $("lang").value = LANGS[at]; for (const e of document.querySelectorAll("[data-t]")) e.textContent = L(e.dataset.t); for (const e of document.querySelectorAll("[data-a]")) e.setAttribute("aria-label", L(e.dataset.a)); put("pause", L(paused ? "resume" : "pause")); if (said[1]) state(said[0], said[1]); if (said[3]) put("noticeText", L(said[3])); pastId = -1; if (snap) draw(snap, true); }
+{ let k = new URLSearchParams(location.search).get("lang"); try { k = k || localStorage.getItem("lang"); } catch {} speak(LANGS.includes(k) ? k : (navigator.languages || []).map(x => x.slice(0, 2).toLowerCase()).find(x => LANGS.includes(x)) || "en"); }
+$("lang").addEventListener("change", () => { try { localStorage.setItem("lang", $("lang").value); } catch {} speak($("lang").value); });
+
+// Made-up figures, to see and test every state without a model.
+const kind = location.protocol === "file:" || location.hash.startsWith("#demo") ? (location.hash.split("=")[1] || "writing") : ""; let demo = null;
+if (kind) { let n = 0; const born = 1.79e9, W = (out, s, x = {}) => ({out, thought: 0, write_s: s, rounds: out / 2.2 | 0, drafted: out * .9 | 0, accepted: out * .54 | 0, chosen: out * 520, misses: out * 14, ahead: out * 22, skipped: 0, guess_s: s * .09, gpu_span_s: s * .87, ssd_wait_s: s * .16, ssd_wait_all_s: s * .17, ...x}), R = (read, kept = 0) => ({read, kept, from_disk: 0, read_s: read / 350, read_ssd_s: 0});
+  demo = () => { if (kind === "gone") throw new Error("gone"); n++; const mis = kind === "mistral", dense = kind === "dense", v = mis ? 21 : 48, work = !["rest", "empty"].includes(kind), out = kind === "reading" ? 0 : n * v + 14 * Math.sin(n / 2) | 0, x = mis ? {skipped: out * 90, thought: 100} : dense ? {ssd_wait_s: 0, ssd_wait_all_s: 0} : kind === "thinking" ? {thought: out} : {};
+    const old = kind === "empty" ? [] : [["stop", 420], ["cancelled", 31], ["length", 512], ["tool_calls", 64]].map(([end, o], i) => ({id: 9 - i, at: born + 5000 - 300 * i, prompt: 4116, queued_s: 0, first_s: .8, answer_s: i === 1 ? 0 : mis ? 11 : .9, ...R(212, 3904), ...W(o, o / (v - i), mis ? {skipped: o * 90} : dense ? {ssd_wait_s: 0, ssd_wait_all_s: 0} : {}), end}));
+    return {v: 1, started: born, model: {name: mis ? "mistral5-nano-95b" : dense ? "ornith-9b" : "<b>qwen4</b>-35b-a3b", guesser: "x", fast: mis, experts: !dense, streams: !dense, guesses: true, layers: 40, expert_layers: mis ? 28 : 40, per_layer: mis ? 512 : 256, per_word: mis ? 10 : 8, slots: mis ? 3100 : 4780, ctx: 16384, expert_bytes: 1},
+      now: {phase: {reading: "reading", thinking: "thinking", rest: "idle", empty: "idle"}[kind] || "writing", phase_s: n, open: work ? 1 : 0, waiting: kind === "reading" ? 1 : 0, done: Math.min(4116, n * 300), id: 10, at: born, prompt: 4116, queued_s: 0, first_s: kind === "reading" ? 0 : .8, answer_s: ["reading", "thinking"].includes(kind) ? 0 : mis ? 11 : .8, ...R(212, 3904), ...W(out, n, x)}, total: {answers: 10, refused: 0, ...R(900), ...W(9000 + out, 200 + n, x)}, machine: {footprint: 1.2e10, gpu: 11.7e9, gpu_limit: 12.71e9, swap: 7.7e8, thermal: kind === "reading" ? 2 : 0}, answers: old}; };
+  if (kind === "key") { demo = null; state(false, "st_key"); notice("n_key", true); } else if (kind === "rest" || kind === "mistral") { $("inner").open = $("past").open = true; } }
+if (kind !== "key") poll();
+</script>
+</body>
+</html>

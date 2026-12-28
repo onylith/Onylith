@@ -1,0 +1,39 @@
+name: Result on my Mac
+description: How does Onylith run on your Mac? Also useful when it does not work
+body:
+  - type: markdown
+    attributes:
+      value: "Everything here is public. Leave out your chats, the log, your API key and the names of your folders."
+  - type: input
+    id: mac
+    attributes:
+      label: "Your Mac"
+      description: "Chip and memory, for example: MacBook Pro M3, 24 GB"
+    validations:
+      required: true
+  - type: input
+    id: macos
+    attributes:
+      label: "macOS"
+      description: "For example: 26.3"
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: "Version of Onylith"
+      description: "Type ./onylith version, or look in the app under About"
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: "Result"
+      description: "Copy what ./onylith bench says. If it does not work: what do you see?"
+    validations:
+      required: true
+  - type: textarea
+    id: notes
+    attributes:
+      label: "Anything else"
+      description: "Other programs that were open, a fan that was loud, and so on"

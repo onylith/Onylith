@@ -1,0 +1,9 @@
+# Example for a Prometheus that runs on this same Mac (the engine listens on 127.0.0.1 only).  Start the engine with:  ./onylith server qwen4 --dashboard
+scrape_configs:
+  - job_name: onylith
+    scrape_interval: 5s
+    static_configs:
+      - targets: ['127.0.0.1:8080']
+    # Only when the engine was started with ENGINE_KEY:
+    # authorization:
+    #   credentials_file: /path/to/file-with-the-key

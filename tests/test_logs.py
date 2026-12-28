@@ -1,0 +1,32 @@
+# Onylith (c) 2026. Source-available, NOT open source: no copying into other work, no AI training. See LICENSE; parts of others: THIRD_PARTY.md
+"""The logbook: is everything in it, is the key not, and does the summary find what went wrong?   test_logs.py MODEL_DIR   (ENGINE: other binary)"""
+import http.client, json, os, shutil, socket, subprocess, sys, threading, time
+R = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); os.chdir(R); E = os.environ.get("ENGINE", "bin/engine"); L = ".cache/test-logbook"; shutil.rmtree(L, ignore_errors=True); KEY = "test-" + "q" * 40; bad = 0
+s = socket.socket(); s.bind(("127.0.0.1", 0)); PORT = s.getsockname()[1]; s.close()
+def ok(n, c, info=""):
+    global bad; bad += not c; print(("ok    " if c else "WRONG ") + n, "" if c else str(info)[:700], flush=True)
+def req(body, auth="Bearer " + KEY, path="/v1/chat/completions"):
+    c = http.client.HTTPConnection("127.0.0.1", PORT, timeout=120); c.request("POST", path, body if isinstance(body, str) else json.dumps(body), {"Content-Type": "application/json", "Authorization": auth, "User-Agent": "test-agent/1"}); r = c.getresponse(); return r.status, r.read().decode()
+p = subprocess.Popen([E, "serve", "--model", sys.argv[1], "--port", str(PORT), "--ctx", "4096", "--store-gb", "0"], stdout=open(".cache/test-logs.txt", "w"), stderr=subprocess.STDOUT, env=dict(os.environ, ENGINE_LOG=L, ENGINE_KEY=KEY))
+T = [{"type": "function", "function": {"name": "read_file", "description": "Read a file", "parameters": {"type": "object", "properties": {"path": {"type": "string"}}, "required": ["path"]}}}]; B = {"temperature": 0, "max_tokens": 120, "chat_template_kwargs": {"enable_thinking": False}, "tools": T}
+try:
+    for _ in range(600):
+        try: c = http.client.HTTPConnection("127.0.0.1", PORT, timeout=2); c.request("GET", "/health"); c.getresponse().read(); break
+        except OSError: time.sleep(.1); assert p.poll() is None, "server stopped"
+    req(dict(B, messages=["hi"])); m = [{"role": "system", "content": "You are an agent. " + "Work carefully. " * 100}, {"role": "user", "content": "Read notes.txt with the tool. Snowman: ☃"}]; said = []
+    for i in range(4):
+        a = json.loads(req(dict(B, messages=m, tool_choice={"type": "function", "function": {"name": "read_file"}}))[1])["choices"][0]["message"]; said.append(a); m = m + [{"role": "assistant", "content": None, "tool_calls": [{"id": f"c{i}", "type": "function", "function": {"name": "read_file", "arguments": "{\"path\": \"notes.txt\"}"}}]}, {"role": "tool", "tool_call_id": f"c{i}", "content": "The file is empty."}]
+    last = json.loads(req(dict(B, messages=m))[1]); req(dict(B, messages=[{"role": "user", "content": "word " * 6000}])); req("{not json"); req(dict(B, messages=[{"role": "user", "content": "Hi"}], n=3)); req(dict(B, messages=m), auth="Bearer wrong"); time.sleep(1.1); req("{}", path="/v1/other?key=" + KEY)
+    g = json.dumps(dict(B, tools=[], messages=[{"role": "user", "content": "Write a very long story."}], max_tokens=1500)).encode(); x = socket.create_connection(("127.0.0.1", PORT)); x.sendall(b"POST /v1/chat/completions HTTP/1.1\r\nHost: 127.0.0.1\r\nAuthorization: Bearer " + KEY.encode() + b"\r\nContent-Length: %d\r\n\r\n" % len(g) + g); time.sleep(1.5); x.close(); time.sleep(1.5)
+    W = [threading.Thread(target=req, args=(dict(B, tools=[], messages=[{"role": "user", "content": f"Count to {i + 20}."}]),)) for i in range(4)]; [w.start() for w in W]; [w.join() for w in W]; time.sleep(1)
+finally: p.terminate(); p.wait()
+F = [os.path.join(L, f) for f in os.listdir(L)]; raw = "".join(open(f, encoding="utf-8").read() for f in F); J = [json.loads(l) for l in raw.splitlines()]; Q = [j for j in J if j["kind"] == "request"]; done = [j for j in Q if "out" in j]; txt = {j["n"]: j["v"] for j in J if j["kind"] == "message"}
+ok("folder and file are for the user only", os.stat(L).st_mode & 0o777 == 0o700 and all(os.stat(f).st_mode & 0o777 == 0o600 for f in F)); ok("the key is not in it", KEY not in raw and "Bearer" not in raw); ok("every request is there", len(Q) == 14, [(j.get("end"), j.get("error")) for j in Q])
+ok("each message once", len(txt) == sum(j["kind"] == "message" for j in J) and sum(j["kind"] == "tools" for j in J) == 1); ok("the conversation can be put together again", [txt[n]["role"] for n in done[4]["messages"]] == [x["role"] for x in m] and txt[done[0]["messages"][1]]["content"] == m[1]["content"])
+ok("what the model wrote", (last["choices"][0]["message"].get("content") or "")[:20] in done[4]["said"] and done[0]["calls"] == ["read_file"], done[4]["said"]); u = last["usage"]; ok("the same figures as in the answer", (done[4]["prompt"], done[4]["out"], done[4]["kept"]) == (u["prompt_tokens"], u["completion_tokens"], u["prompt_tokens_details"]["cached_tokens"]), (done[4], u))
+ok("errors with their reason", sum(j.get("end") == "error" and j.get("code") == 400 for j in Q) == 4 and any("maximum context length" in j.get("error", "") for j in Q)); ok("who hung up", sum(j.get("end") == "left" for j in Q) == 1, [j.get("end") for j in Q]); ok("refused visitors", sorted(j["code"] for j in J if j["kind"] == "refused") == [401, 404], [j for j in J if j["kind"] == "refused"])
+ok("waiting is measured", max(j.get("before_me", 0) for j in done[-4:]) == 3 and max(j["waited_s"] for j in done[-4:]) > .1, [(j.get("before_me"), j["waited_s"]) for j in done]); ok("sender and program", all(j["from"] == "127.0.0.1" for j in Q) and Q[0]["agent"] == "test-agent/1"); ok("a line at the start of every answer", {j["id"] for j in J if j["kind"] == "begun"} == {j["id"] for j in Q if j.get("stage") in ("reading", "writing")})
+o = subprocess.run([sys.executable, "tools/logs.py", L], capture_output=True, text=True); ok("the summary finds the repeated call and the errors", o.returncode == 0 and "exactly the same call" in o.stdout and "maximum context length" in o.stdout and "Hung up during: " + next(j["stage"] for j in Q if j.get("end") == "left") + " 1" in o.stdout, o.stdout + o.stderr)
+o = subprocess.run([sys.executable, "tools/logs.py", L, "--show", done[4]["id"]], capture_output=True, text=True); ok("one request can be shown", o.returncode == 0 and "☃" in o.stdout and "The file is empty." in o.stdout, o.stderr)
+if "-v" in sys.argv: print(subprocess.run([sys.executable, "tools/logs.py", L], capture_output=True, text=True).stdout)
+shutil.rmtree(L, ignore_errors=True); print("WRONG" if bad else "OK"); sys.exit(bool(bad))

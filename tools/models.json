@@ -1,0 +1,22 @@
+{
+ "qwen4": {
+  "main": "qwen4-unbound",
+  "about": "Qwen4 35B, uncensored, with its draft model",
+  "repo": "onylith/Qwen4-35B-A3B-Unbound-Onylith",
+  "revision": "v1.0.0",
+  "license": "Apache-2.0. Qwen4-35B-A3B-Unbound by nokeep (https://nokeep.ai); see NOTICE next to the model",
+  "files": {
+   "qwen4-flash/LICENSE": [11338, "a627d1cd8b9abccee0c3ac29ad065ca794927b6c3b5e88680dbc0c9c8655c075"],
+   "qwen4-flash/books.bin": [71516160, "0ce94bcb2467bac4f5841c1de5a34b73a4595a859e85d44a646f113ae4ae7593"],
+   "qwen4-flash/fixed.bin": [150915584, "f76f68b3d8cdc4698651cf9c139bf2e57f7397bfb08dddcbd79b28438040ad37"],
+   "qwen4-flash/index.json": [8181, "85660e67386e9b086f256d3ee9d2f582b8ea9488dc0e28a13e0bb4a126344f5f"],
+   "qwen4-unbound/LICENSE": [11544, "bbedc3fda3305820b977265f01b8619d87570a6739de3a5582c3464840f1e57a"],
+   "qwen4-unbound/NOTICE": [1457, "e85133e224f3cb3acdde39cbaecc2f4855cebbc4d08c6a52a2d50fb2cdbfea7c"],
+   "qwen4-unbound/ahead.bin": [41943232, "1d142e0fba2a8bb7ae0c7bdf06504e2b5b62a03f68f1b2e948bdb64f598d56b6"],
+   "qwen4-unbound/experts.bin": [18119393280, "2fde3168e4ebc6efa76a09fd6bbdc7f2fba9dc69186a834040d5c53242ac6acb"],
+   "qwen4-unbound/fixed.bin": [1874695680, "0e6c6c272869017a3667a2afcf39cb4184d08090b8e97edb854ea7b398e2a49a"],
+   "qwen4-unbound/index.json": [99261, "d66d07db0c9589366bda6fb8da0d80a57d59cbd733a1503272149e666d43be26"],
+   "qwen4-unbound/ngram.bin": [11520258048, "7d70d712e3a07ec795eb2c433b5dcd437c2235a23ddcfb94b583eff1cc043adf"]
+  }
+ }
+}

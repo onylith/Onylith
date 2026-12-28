@@ -1,0 +1,159 @@
+#!/usr/bin/env python3
+# Onylith (c) 2026. Source-available, NOT open source: no copying into other work, no AI training. See LICENSE; parts of others: THIRD_PARTY.md
+"""Terminal front of the engine: start menu, chat with live figures, server with live figures and a short speed test.
+Standard library only. It never touches the calculation core: everything goes through the engine's own local server. Texts on the screen are for the user.
+The idea of a launcher with a monitor next to the server is Strata's (MIT, github.com/Niko1221/Strata); this code is our own."""
+import ctypes, http.client, json, os, pathlib, re, secrets, select, signal, socket, statistics, subprocess, sys, termios, time, tty
+R = pathlib.Path(__file__).resolve().parent; OWN = R / "models/own"; RUN = R / ".cache/llm"; B, D, G, X = ("\033[1m", "\033[2m", "\033[32m", "\033[0m") if sys.stdout.isatty() else ("",) * 4
+ABOUT = {"gemma26-heretic": "Gemma 4 26B, uncensored: the fastest, good at Dutch", "qwen4-unbound": "Qwen4 35B, uncensored: the smartest; larger than the memory, works partly from the SSD", "ornith9-uncensored": "Ornith 9B, uncensored: fits easily, good for code", "mistral5-unbound": "Mistral 5 Nano 95B, uncensored: by far the largest; works mostly from the SSD and always thinks briefly", "minicpm5-unbound": "MiniCPM5 15B, uncensored: shortest wait, for English and code; weak at Dutch and math"}
+def models(): return [d for d in (sorted(OWN.iterdir()) if OWN.is_dir() else []) if (d / "index.json").exists() and not d.name.endswith(("-draft", "-flash", "-check"))]
+def size(d): return sum(f.stat().st_blocks * 512 for f in d.iterdir() if f.is_file()) / 1e9
+def sh(*c):
+    try: return subprocess.run(c, capture_output=True, text=True, timeout=10).stdout
+    except subprocess.TimeoutExpired: return ""
+def num(x, n=1): return f"{x:.{n}f}"
+def pick(name=None):
+    m = models()
+    if not m: sys.exit("There is no model in models/own yet. Get one with: ./onylith get qwen4 (31.8 GB). More about models: docs/MODELS.md")
+    if name:
+        hit = [d for d in m if name.lower() in d.name]
+        if len(hit) != 1: sys.exit(f"I do not know '{name}'. Choose from: " + ", ".join(d.name for d in m))
+        return hit[0]
+    print(f"\n{B}Choose a model{X}")
+    for i, d in enumerate(m, 1): print(f"  {B}{i}{X}  {ABOUT.get(d.name, d.name)}  {D}({num(size(d))} GB){X}")
+    while True:
+        a = input("Number: ").strip()
+        if a.isdigit() and 1 <= int(a) <= len(m): return m[int(a) - 1]
+class Server:
+    def __init__(self, d, port=0, ctx=16384, store=True, stats=False, env=None):
+        if not port:
+            with socket.socket() as s: s.bind(("127.0.0.1", 0)); port = s.getsockname()[1]
+        RUN.mkdir(parents=True, exist_ok=True); self.d, self.port, self.log = d, port, RUN / f"server-{port}.log"; t0 = time.time(); mark = secrets.token_hex(8)      # mark: how we know that the engine on this port is ours
+        if not (R / "bin/engine").exists(): sys.exit("The engine has not been built yet. First do: ./build.sh")
+        cmd = [str(R / "bin/engine"), "serve", "--model", str(d), "--port", str(port), "--ctx", str(ctx), "--parent", str(os.getpid())] + (["--store", str(R / ".cache/prompts" / d.name), "--store-gb", "3"] if store else ["--store-gb", "0"]) + (["--stats", "on"] if stats else [])
+        self.p = subprocess.Popen(cmd, stdout=open(self.log, "wb"), stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL, cwd=R, start_new_session=True, env={**os.environ, **(env or {}), "ENGINE_INSTANCE": mark})
+        try:
+            while True:
+                if self.p.poll() is not None: sys.exit(f"The engine stopped right away:\n{self.log.read_text(errors='replace')[-800:]}")
+                try:
+                    c = http.client.HTTPConnection("127.0.0.1", port, timeout=2); c.request("GET", "/health")
+                    if json.loads(c.getresponse().read()).get("instance") == mark: break
+                except (OSError, ValueError, AttributeError, http.client.HTTPException): pass
+                time.sleep(0.05)
+        except BaseException: self.stop(); raise
+        self.ready = time.time() - t0; self.slow = "Note: the small draft model is missing, so writing is much slower. See docs/MODELS.md" if "no draft model" in self.log.read_text(errors="replace") and not d.name.startswith("minicpm5") else ""      # MiniCPM5 has none
+    def memory(self): b = (ctypes.c_uint64 * 64)(); return b[9] / 1e9 if ctypes.CDLL("/usr/lib/libproc.dylib").proc_pid_rusage(self.p.pid, 0, b) == 0 else 0      # GB, ri_phys_footprint; the tool `footprint` gives the same but can hang
+    def stop(self):
+        if self.p.poll() is None: self.p.terminate()
+        try: self.p.wait(20)
+        except subprocess.TimeoutExpired: self.p.kill()
+        self.log.unlink(missing_ok=True)
+    def ask(self, messages, show=None, **more):
+        c = http.client.HTTPConnection("127.0.0.1", self.port, timeout=900); t0 = time.time(); c.request("POST", "/v1/chat/completions", json.dumps({"messages": messages, "stream": True, "stream_options": {"include_usage": True}, **more}), {"Content-Type": "application/json"}); r = c.getresponse()
+        if r.status != 200: raise RuntimeError(json.loads(r.read())["error"]["message"])
+        text, first, last, timings, usage = "", 0, 0, {}, {}
+        try:
+            for line in r:
+                if not line.startswith(b"data: {"): continue
+                j = json.loads(line[6:]); usage = j.get("usage") or usage; timings = j.get("timings") or timings
+                for k in j["choices"]:
+                    a, th = k["delta"].get("content") or "", k["delta"].get("reasoning_content") or ""
+                    if a or th: last = time.time(); first = first or last; text += a
+                    if show and (a or th): show(a, th)
+        except KeyboardInterrupt: c.close(); print(f"{D} [stopped]{X}", end="")
+        c.close(); n = usage.get("completion_tokens", 0); return text, {"first": first - t0, "tps": (n - 1) / (last - first) if n > 1 and last > first else 0, "n": n, "prompt": usage.get("prompt_tokens", 0), "kept": timings.get("cache_n", 0), "read": timings.get("prompt_ms", 0) / 1e3}
+def line(s, i): new = i["prompt"] - i["kept"]; return f"{D}read {new} tokens ({i['kept']} remembered) in {num(i['read'], 2)} s | wrote {i['n']} tokens at {X}{G}{num(i['tps'])} per second{X}{D} | memory {num(s.memory())} GB{X}"
+def chat(name=None):
+    print(f"{B}Onylith{X}"); d = pick(name); print("Loading...", end="", flush=True); s = Server(d); print(f"\rReady in {num(s.ready)} s. Type your question. {D}/think = thinking on or off, /new = empty chat, /model = another model, /stop{X}" + (f"\n{s.slow}" if s.slow else "")); think, m = False, []
+    try:
+        while True:
+            try: q = input(f"\n{B}You:{X} ").strip()
+            except EOFError: return
+            if not q: continue
+            if q in ("/stop", "/exit", "/quit"): return
+            if q == "/new": m = []; print("Empty chat."); continue
+            if q == "/think": think = not think; print("Thinking is", "on." if think else "off."); continue
+            if q == "/model": s.stop(); d = pick(); s = Server(d); m = []; print(f"Ready in {num(s.ready)} s." + (f"\n{s.slow}" if s.slow else "")); continue
+            was = [False]
+            def show(a, th):
+                if th: print(D + th + X, end="", flush=True); was[0] = True
+                if a: print(("\n\n" if was[0] else "") + a, end="", flush=True); was[0] = False
+            m.append({"role": "user", "content": q}); print()
+            try: text, i = s.ask(m, show, chat_template_kwargs={"enable_thinking": think})
+            except RuntimeError as e: print("That did not work:", e); m.pop(); continue
+            print("\n" + (line(s, i) if i["n"] else "")); m.append({"role": "assistant", "content": text})
+    finally: s.stop()
+AGENTS = 40960      # context for agent programs: ARTEX shortens a conversation only from 32,000 tokens on; costs Qwen4 about 10% of its speed
+def secret():
+    f = RUN / "network-key"; RUN.mkdir(parents=True, exist_ok=True)
+    if not f.exists():
+        with os.fdopen(os.open(f, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), "w") as o: o.write("sk-own-" + secrets.token_hex(24))
+    return f.read_text().strip()
+def address():
+    with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as s:
+        try: s.connect(("192.0.2.1", 9)); return s.getsockname()[0]      # sends nothing; only asks which address this Mac would use
+        except OSError: return "ADDRESS-OF-THIS-MAC"
+LOGS = R / ".cache/logs"
+def serve(name=None, port=8080, stats=False, agents=False, net=False, book=True):
+    d = pick(name); print("Loading..."); extra = {"ENGINE_HOSTS": os.environ.get("ENGINE_HOSTS", "host.docker.internal")}
+    if book: extra["ENGINE_LOG"] = str(LOGS)
+    if net: extra.update(ENGINE_LISTEN="0.0.0.0", ENGINE_KEY=secret())
+    s = Server(d, port, stats=stats, **({"ctx": AGENTS, "env": extra} if agents or net else {})); seen, peak, old, tick, count, at, tail, held = [], 0, None, 0, 0, 0, "", False
+    try:
+        tt = sys.stdin.isatty(); old = termios.tcgetattr(0) if tt else None
+        if tt: tty.setcbreak(0)
+        while s.p.poll() is None:
+            with open(s.log, "rb") as o: o.seek(at); new = o.read(); at += len(new)      # only what is new, or days of work would make this slow
+            log = tail + new.decode(errors="replace"); cut = log.rfind("\n") + 1; log, tail = log[:cut], log[cut:]; held = log.rfind("the logbook waits") > log.rfind("the logbook goes on") if "the logbook waits" in log or "the logbook goes on" in log else held
+            fresh = re.findall(r"read (\d+) \((\d+) kept, (\d+) from SSD\) in ([\d.]+) s, wrote (\d+) in ([\d.]+) s = ([\d.]+) t/s.*?drafts (\d+)/(\d+)", log); count += len(fresh); seen = (seen + fresh)[-12:]
+            if tick % 5 == 0: mem = s.memory(); peak = max(peak, mem); sw = re.search(r"used = ([\d.,]+)M", sh("sysctl", "-n", "vm.swapusage")); cpu = sh("ps", "-o", "pcpu=", "-p", str(s.p.pid)).strip()
+            v = [f"{B}Onylith{X}   {ABOUT.get(d.name, d.name)}", *([s.slow] if s.slow else []), f"Address for other programs:     {G}http://127.0.0.1:{port}/v1{X}   {D}(on this Mac){X}", *([f"Dashboard in your browser:      {G}http://127.0.0.1:{port}/stats{X}   {D}(for Prometheus: /metrics){X}"] if stats else []), *([f"From other computers:           {G}http://{address()}:{port}/v1{X}", f"API key (required):             {G}{secret() if sys.stdout.isatty() else '-'}{X}   {D}(stored in .cache/llm/network-key){X}"] if net else []), *([f"From Docker or Colima:          {G}http://host.docker.internal:{port}/v1{X}", f"Set in the agent program:       context {(AGENTS - 4096) // 1000} (thousand tokens), at most 4096 tokens per answer, 1 worker. Requests wait their turn.", f"Log: {LOGS if book else 'off'}{'  WAITING: disk almost full or not writable' if held else ''}   {D}(summary: ./onylith logs){X}"] if agents or net else []), "", f"Memory     {num(mem)} GB (highest {num(peak)})     Swap of the Mac {sw[1].replace(',', '.') if sw else '?'} MB     Processor {cpu.replace(',', '.')}%", f"Requests   {count}", "", f"{B}{'newly read':>14} {'remembered':>10} {'read time':>9} {'written':>11} {'per second':>12} {'guessed right':>13}{X}"]
+            for a, k, disk, t, n, _, tps, ok, of in seen[-12:]: v.append(f"{int(a) - int(k):>14} {k:>10} {t + ' s':>9} {n:>11} {tps:>12} {(f'{100 * int(ok) // int(of)}%' if int(of) else '-'):>13}")
+            print("\033[H\033[2J" * bool(D) + "\n".join(v) + f"\n\n{D}q = stop{X}", flush=True); tick += 1
+            if tt and select.select([0], [], [], 1)[0]:
+                if os.read(0, 1) in (b"q", b"Q"): break
+            elif not tt: time.sleep(5)
+    except KeyboardInterrupt: pass
+    finally:
+        if old: termios.tcsetattr(0, termios.TCSADRAIN, old)
+        if s.p.poll() is not None: print(f"The engine stopped by itself (code {s.p.returncode}):\n" + s.log.read_text(errors="replace")[-800:])
+        if s.p.poll() is not None and (agents or net) and book:      # keep what it said last
+            LOGS.mkdir(parents=True, exist_ok=True); f = LOGS / time.strftime("stopped-%Y%m%d-%H%M%S.txt")
+            with os.fdopen(os.open(f, os.O_WRONLY | os.O_CREAT, 0o600), "w") as o: o.write(f"code {s.p.returncode}\n" + s.log.read_text(errors="replace")[-20000:])
+            print(f"This is also in {f}")
+        s.stop(); print("Stopped.")
+def bench(name=None):
+    P = json.load(open(R / "bench/prompts/prompts.json")); todo = [pick(name)] if name else models() or [pick()]; no = {"chat_template_kwargs": {"enable_thinking": False}, "temperature": 0}; print(f"{B}Short speed test{X}  {D}(about half a minute per model; leave the Mac alone for a moment){X}\n{B}{'model':<22}{'writing':>13}{'reading':>12}{'follow-up':>15}{'memory':>11}{X}")
+    for d in todo:
+        s = Server(d, store=False)
+        try:
+            s.ask([{"role": "user", "content": "Hi"}], max_tokens=1, **no); s.ask(P["writing"]["3_story"], max_tokens=64, **no); m = P["reading"][1]; t, r = s.ask(m, max_tokens=48, **no); _, f = s.ask(m + [{"role": "assistant", "content": t}, {"role": "user", "content": P["followup"]}], max_tokens=48, **no)
+            w = [s.ask(P["writing"][k], max_tokens=200, **no)[1]["tps"] for k in ("1_new_code", "4_edit_code", "3_story", "6_dutch_product")]; print(f"{d.name:<22}{num(statistics.median(w)) + ' t/s':>13}{num(r['prompt'] / r['first'], 0) + ' t/s':>12}{num(f['first'], 2) + ' s':>15}{num(s.memory()) + ' GB':>11}", flush=True)
+        finally: s.stop()
+    print(f"{D}t/s = tokens per second; a token is about three quarters of a word. Writing: the median of four tasks.{X}")
+HELP = f"""{B}./onylith{X}                    choose a model and talk to it
+{B}./onylith get qwen4{X}          download a model that is ready to use
+{B}./onylith chat gemma{X}         talk to a model right away
+{B}./onylith server qwen4{X}       server for other programs, with live figures (port 8080)
+{B}./onylith server qwen4 --dashboard{X}   the same, with a dashboard in your browser and figures for Prometheus
+{B}./onylith server qwen4 --agents{X}      for agent programs such as Artex: longer chats (40,960 tokens), reachable from a container
+{B}./onylith server qwen4 --network{X}     the same, but also for other computers on your network, with an API key
+{B}./onylith logs{X}               what agent programs did, where the time went and what went wrong (--days 1, --show NUMBER; to turn it off: --no-log with the server)
+{B}./onylith bench{X}              short speed test of all your models (or: ./onylith bench gemma)
+{B}./onylith version{X}            which version this is
+{B}./onylith models{X}             which models there are"""
+if __name__ == "__main__":
+    a = sys.argv[1:]; board, many, net, book = "--dashboard" in a, "--agents" in a, "--network" in a, "--no-log" not in a; a = [x for x in a if x not in ("--dashboard", "--agents", "--network", "--no-log")]; [signal.signal(x, lambda *_: sys.exit(1)) for x in (signal.SIGTERM, signal.SIGHUP)]; c = a[0] if a else "chat"
+    try:
+        if c == "chat": chat(*a[1:2])
+        elif c == "server": serve(a[1] if len(a) > 1 else None, int(a[2]) if len(a) > 2 else 8080, board, many, net, book)
+        elif c == "logs": sys.path.insert(0, str(R / "tools")); import logs; logs.main(a[1:], LOGS)
+        elif c == "bench": bench(*a[1:2])
+        elif c == "get": sys.path.insert(0, str(R / "tools")); import get_model; sys.exit(get_model.main(*a[1:2]))
+
+        elif c == "version": print((R / "VERSION").read_text().strip())
+        elif c == "models":
+            if not models(): pick()
+            for d in models(): print(f"{B}{d.name:<22}{X}{num(size(d)):>5} GB  {ABOUT.get(d.name, '')}")
+        else: print(HELP)
+    except KeyboardInterrupt: print("\nStopped.")

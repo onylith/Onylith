@@ -1,0 +1,109 @@
+# Onylith manual
+
+This manual is about the terminal package. The app explains itself on the screen; installing it is in [INSTALL.md](INSTALL.md#the-app).
+
+Give all commands in the folder of the terminal package, or in the folder of the source code if you built Onylith yourself.
+
+## Commands
+
+| Command | What it does |
+|---|---|
+| `./onylith` | choose a model and talk to it |
+| `./onylith chat gemma` | talk to a model right away; part of the name is enough |
+| `./onylith get qwen4` | download a model that is ready to use; without a name you see which ones there are |
+| `./onylith server qwen4` | server on port 8080, for this Mac only |
+| `./onylith server qwen4 8090` | the same on another port |
+| `./onylith server qwen4 --dashboard` | with a dashboard at `http://127.0.0.1:8080/stats` |
+| `./onylith server qwen4 --agents` | for agent programs: a context of 40,960 tokens, a log, reachable from a container |
+| `./onylith server qwen4 --network` | the same, also for other computers on your network, with an API key |
+| `./onylith logs` | summary of the log |
+| `./onylith bench` | short speed test of all your models |
+| `./onylith models` | which models there are |
+| `./onylith version` | which version this is |
+
+You stop a server with `q` or Ctrl+C.
+
+## Chatting in the terminal
+
+| During the chat | What it does |
+|---|---|
+| `/think` | thinking on or off; the model then thinks first and answers later, but often better |
+| `/new` | start an empty chat |
+| `/model` | choose another model |
+| `/stop` | quit |
+| Ctrl+C | stop the answer |
+
+After every answer you see how much was read and written, how fast that went and how much memory the engine uses.
+
+## Which model to choose
+
+- **Qwen4** for math, code and long texts.
+- **Gemma** for quick chats and Dutch.
+- **Ornith** when other programs are open: it uses 7.6 GB instead of almost 12.
+- **MiniCPM5** for English and code with a short wait. Weak at Dutch and math.
+- **Mistral** is the largest (55 GB), but also the slowest, and still a trial. You cannot convert it yourself with this package yet.
+
+## The server on your network
+
+With `--network`, every computer on your network can reach the engine, provided it has the key.
+
+- The address and the key are on the screen. The key is made the first time and is stored in `.cache/llm/network-key`.
+- **Use this only on a network you trust**, not on public or shared Wi-Fi. The key and your chats travel over the network unencrypted. Never open the port in your router either.
+- New key: stop the server, delete `.cache/llm/network-key` and start again.
+- The Mac has to stay awake.
+
+## What is stored on your disk
+
+What the terminal package keeps is in the folder `.cache` inside its own folder.
+
+| Folder | What | How much |
+|---|---|---|
+| `.cache/prompts` | text already read, so that it does not have to be read again | at most 3 GB per model |
+| `.cache/logs` | log, only with `--agents` and `--network` | at most 256 MB |
+| `.cache/llm` | the key and temporary messages | very little |
+
+**`.cache/prompts` and `.cache/logs` hold the contents of your chats.** Only your user account on the Mac can read them. You may delete both folders when the server is off. You turn the log off with `--no-log`.
+
+**The app** keeps its chats, settings, saved prompts and log in `~/Library/Application Support/Onylith`, or in a folder `Onylith-data` next to the app if there is one. In Settings > Privacy you can delete the chats.
+
+## Advanced settings
+
+The engine chooses the best settings for each model itself. You can also start it directly, from the program's folder:
+
+```
+bin/engine serve --model models/own/qwen4-unbound --port 8080 --ctx 16384
+```
+
+| Option | Meaning | Default |
+|---|---|---|
+| `--ctx` | how many tokens a chat may hold, question and answer together | 4096 |
+| `--port` | port | 8088 |
+| `--store` | folder for saved prompts | `.cache/prompts` |
+| `--store-gb` | how much space it may use; 0 = off | 4 |
+| `--draft off` | without guessing ahead; slower | on |
+| `--stats on` | dashboard and Prometheus | off |
+
+| Variable | Meaning |
+|---|---|
+| `ENGINE_KEY` | key that every request has to send |
+| `ENGINE_LISTEN` | address to listen on, for example `0.0.0.0`; requires a key of at least 32 characters |
+| `ENGINE_HOSTS` | extra names under which programs on this Mac may address the engine |
+| `ENGINE_LOG` | folder for the log |
+| `ENGINE_WAIT=10 ENGINE_PICK=10` | Mistral in the exact mode: about half as fast, but repeatable |
+
+A larger context costs memory. With Qwen4, fewer experts then fit, and writing in long chats becomes somewhat slower.
+
+## Troubleshooting
+
+| What you see | What to do |
+|---|---|
+| macOS says that the program cannot be opened | see [INSTALL.md](INSTALL.md) |
+| `There is no model in models/own yet` | see [MODELS.md](MODELS.md) |
+| `Insufficient Memory`, or the engine stops right away | close heavy programs and wait ten seconds; macOS only gives back the memory of a stopped engine after a few seconds |
+| `cannot listen on port` | another program is using the port; choose another one |
+| Error 400 with `maximum context length` | the chat is too long; shorten it or start with `--agents` |
+| Error 401 | the key is missing or wrong |
+| Error 403 | the request comes from a web page or uses an unknown name; see `ENGINE_HOSTS` |
+| Error 503 | 32 requests are already waiting; try again after 5 seconds |
+| Writing is slower than expected | something moving on the screen costs about 10%; close videos and heavy windows |
+| `Note: the small draft model is missing` | see [MODELS.md](MODELS.md); if you start `bin/engine` directly, it says `no draft model` (for MiniCPM5 that is normal) |

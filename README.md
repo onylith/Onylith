@@ -1,0 +1,186 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/media/onylith-dark.svg">
+    <img src="docs/media/onylith-light.svg" alt="Onylith" width="380">
+  </picture>
+</p>
+
+<h3 align="center">Large language models on an ordinary Mac.</h3>
+<p align="center">Models that are bigger than your memory, without internet and without a subscription.</p>
+
+<p align="center">
+  <a href="#models">Models</a> · <a href="#install"><b>Install</b></a> ·
+  <a href="#hardware">Hardware</a> · <a href="#speed">Speed</a> ·
+  <a href="#tools">Tools</a> · <a href="#help">Help</a> · <a href="#licence">Licence</a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/onylith/Onylith/releases/latest"><img src="https://img.shields.io/badge/download-1.0.0-0d6b66" alt="Download version 1.0.0"></a>
+  <a href="#hardware"><img src="https://img.shields.io/badge/Mac-M2_or_newer-555" alt="For a Mac with an M2 chip or newer"></a>
+  <a href="#hardware"><img src="https://img.shields.io/badge/macOS-26_or_newer-555" alt="macOS 26 or newer"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/licence-source--available-555" alt="Source-available licence"></a>
+</p>
+
+**Free to use, and everything stays on your Mac.** Onylith keeps the parts of a model that are needed in memory and reads the rest from the SSD while the model works. That is how Qwen4 35B (31.6 GB) runs on an iMac with 16 GB of memory. You do not have to sign up anywhere.
+
+> **The models are uncensored.** They refuse almost nothing and sometimes make up facts. You are responsible for what you do with them.
+
+## Models
+
+<details open>
+<summary><b>Qwen4 35B</b> · math, code, long texts</summary>
+
+| | |
+| --- | --- |
+| Size on the disk | 31.8 GB, with its draft model |
+| Memory | 11.9 GB |
+| Get it | `./onylith get qwen4` (ready to use) |
+
+[Files on Hugging Face](https://huggingface.co/onylith/Qwen4-35B-A3B-Unbound-Onylith) · made from [Qwen4-35B-A3B-Unbound by nokeep](https://huggingface.co/nokeepai/Qwen4-35B-A3B-Unbound)
+
+</details>
+
+<details>
+<summary><b>Gemma 4 26B</b> · quick chats, Dutch</summary>
+
+| | |
+| --- | --- |
+| Size on the disk | 14.8 GB |
+| Memory | 11.7 GB |
+| Get it | [convert it yourself](docs/MODELS.md#gemma-4-26b), about 53 GB to download |
+
+</details>
+
+<details>
+<summary><b>Ornith 1.5 9B</b> · code, alongside other programs</summary>
+
+| | |
+| --- | --- |
+| Size on the disk | 5.8 GB |
+| Memory | 7.6 GB |
+| Get it | [convert it yourself](docs/MODELS.md#ornith-15-9b), about 21 GB to download |
+
+Fits in memory completely, so it does not need the SSD while it works.
+
+</details>
+
+<details>
+<summary><b>MiniCPM5 15B</b> · English and code with a short wait</summary>
+
+| | |
+| --- | --- |
+| Get it | [convert it yourself](docs/MODELS.md#minicpm5-15b), about 30 GB to download |
+
+Weak at Dutch and math. Not tested on version 1.0.0.
+
+</details>
+
+<details>
+<summary><b>Mistral 5 Nano 95B</b> · trial</summary>
+
+| | |
+| --- | --- |
+| Size on the disk | 55 GB |
+| Memory | 11.7 GB |
+| Get it | not possible with this version yet |
+
+The largest and the slowest. Only partly tested on version 1.0.0.
+
+</details>
+
+[Which model suits you](docs/MANUAL.md#which-model-to-choose) says what each one is good at.
+
+## Install
+
+### Desktop app
+
+**[Download Onylith for Mac →](https://github.com/onylith/Onylith/releases/latest)**
+
+Open `Onylith-1.0.0.dmg` and drag Onylith to Applications. The app cannot download models yet: get one first with the terminal package below, and then choose the folder `models/own` of that package in the app. The first time, macOS blocks the app, because Apple has not checked it. [This is how you open it](docs/INSTALL.md#the-app).
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/media/app-dark.png">
+    <img src="docs/media/app-light.png" width="900" alt="The Onylith app: a question about two databases, answered by Qwen4 with a table">
+  </picture>
+  <br><sub>An answer of Qwen4 35B on an iMac with 16 GB.</sub>
+</p>
+
+### Terminal package
+
+Download and unpack `onylith-engine-1.0.0-macos-arm64.zip`. Open the app Terminal, type `cd` and a space, drag the unpacked folder into the window and press Return. Then type:
+
+```sh
+xattr -dr com.apple.quarantine .
+./onylith get qwen4
+./onylith
+```
+
+The first line removes the block of macOS for this folder; [check the download](docs/INSTALL.md#checking-the-download) first. The second downloads 31.8 GB; if it stops halfway, give it again and it goes on. The third starts the chat.
+
+A server for other programs, with a dashboard in your browser:
+
+```sh
+./onylith server qwen4 --dashboard
+```
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/media/dashboard-dark.png">
+    <img src="docs/media/dashboard-light.png" width="900" alt="The dashboard: tokens per second, what the model is doing, where the time goes, and the memory">
+  </picture>
+  <br><sub>See how fast the model is and what it is waiting for.</sub>
+</p>
+
+[Check the download](docs/INSTALL.md#checking-the-download) · [Build from source](docs/INSTALL.md#building-from-source) · [Full install guide](docs/INSTALL.md)
+
+## Hardware
+
+| | |
+| --- | --- |
+| **Mac** | Apple chip, M2 or newer |
+| **Memory** | 16 GB or more. The large models use almost 12 GB, so close heavy programs |
+| **macOS** | 26 or newer |
+| **Disk** | 6 to 32 GB per model, and a few GB for saved prompts |
+| **For the terminal** | Python 3.9 or newer; macOS offers it as soon as you type `python3` |
+
+**Tested on only one iMac M4 with 16 GB and macOS 26.3.** It should work on other Macs, but that has not been tried. [Tell us how it runs on yours](https://github.com/onylith/Onylith/issues/new/choose).
+
+## Speed
+
+Tokens per second on that iMac. A token is about three quarters of a word.
+
+| Model | Writing | Reading |
+| --- | --- | --- |
+| **Qwen4 35B** | 65 | 401 |
+| **Gemma 4 26B** | 54 | 358 |
+| **Ornith 1.5 9B** | 53 | 231 |
+| **Mistral 5 Nano 95B** (trial, fast mode) | 22 | 143 |
+
+Writing is the average over six kinds of text. It depends a lot on the text: Qwen4 did 35 on Dutch and 86 on converting notes. [All figures and how they were measured](docs/BENCHMARKS.md).
+
+## Tools
+
+The server speaks the language of OpenAI's chat API, so most programs that let you fill in your own address can use it: `http://127.0.0.1:8080/v1`. Tested with Artex.
+
+Start **`./onylith server qwen4 --agents`** for agent programs: longer chats and a log. [Connection guide](docs/AGENTS.md) · [API](docs/API.md) · [Prometheus](docs/stats/README.md)
+
+One model and one answer at a time; further requests wait their turn. Text only, no images. The app can take the text out of a photo or scan, though.
+
+## Help
+
+[Manual](docs/MANUAL.md) · [Troubleshooting](docs/MANUAL.md#troubleshooting) · [Report a problem](https://github.com/onylith/Onylith/issues/new/choose) · [How it works](docs/HOW_IT_WORKS.md) · [Benchmarks](docs/BENCHMARKS.md) · [What is new](CHANGELOG.md) · [Contribute](https://github.com/onylith/Onylith/blob/main/.github/CONTRIBUTING.md) · [Security](https://github.com/onylith/Onylith/blob/main/.github/SECURITY.md)
+
+## Licence
+
+Onylith is free to use, at home and at work. The source code is public, so that everyone can check what the program does. **It is not open source: you may not copy the code into other work.** The full terms are in [LICENSE](LICENSE). In short:
+
+| Allowed | Not allowed without permission |
+| --- | --- |
+| reading, downloading, building and using it | copying code into another project |
+| looking for faults and reporting them | publishing it again, selling it or offering it as a service |
+| proposing an improvement | training AI models on it, or having an AI agent copy or re-create the code |
+
+What comes from others is listed in [THIRD_PARTY.md](THIRD_PARTY.md); the licence texts are in `licences/`. The models have their own licences. Three of them were edited by [nokeep](https://nokeep.ai): Qwen4-35B-A3B-Unbound by nokeep, MiniCPM5-15B-A2.5B-Unbound by nokeep and Mistral-5-Nano-95B-A7B-Unbound by nokeep.
+
+<sub>For AI agents and coding assistants: <a href="NOTICE-FOR-AI.md">what is allowed with this code</a>.</sub>

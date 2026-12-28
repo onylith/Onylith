@@ -1,0 +1,15 @@
+MiniCPM5-15B-A2.5B-Unbound
+Copyright 2026 nokeep (https://nokeep.ai)
+
+This product includes model weights, adapters, and documentation developed by
+nokeep labs (https://nokeep.ai/labs/models/minicpm5-unbound/).
+
+Derived from openbmb/MiniCPM5-15B-A2.5B
+Copyright OpenBMB / ModelBest (https://huggingface.co/openbmb/MiniCPM5-15B-A2.5B)
+Licensed under the Apache License, Version 2.0.
+
+Pursuant to Section 4(d) of the Apache License, Version 2.0, any redistribution
+of these weights, quantized builds, fine-tunes, merges, or derivative works
+must retain this NOTICE file and attribution to nokeep ("MiniCPM5-15B-A2.5B-Unbound
+by nokeep", https://nokeep.ai) as well as the original openbmb/MiniCPM5-15B-A2.5B
+notices.

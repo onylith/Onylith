@@ -1,0 +1,18 @@
+Mistral-5-Nano-95B-A7B-Unbound
+Copyright 2026 nokeep (https://nokeep.ai)
+
+Derived from mistralai/NemoChonk-Nano-95B-A7B-Preview
+Attribution notice: 2026 - Mistral (https://huggingface.co/mistralai/NemoChonk-Nano-95B-A7B-Preview)
+Licensed under the Mistral 5 Ecosystem Open-Weight License (see LICENSE.md).
+
+This package redistributes full native MXFP4/MXFP8 model weights and
+documentation produced by nokeep labs (https://nokeep.ai/labs/). Any
+redistribution, quantized build (Basalt, GGUF, EXL3, MLX), fine-tune, merge,
+or derivative work must retain the included LICENSE.md (including the
+"2026 - Mistral" attribution notice and commercial license terms) and this
+NOTICE file.
+
+Community attribution request for hosted / product use:
+If you offer this model or a derivative in an app, API, or model list, please
+credit it as "Mistral-5-Nano-95B-A7B-Unbound by nokeep" with a link to
+https://nokeep.ai (subject to Mistral's MaaS / revenue terms in LICENSE.md).

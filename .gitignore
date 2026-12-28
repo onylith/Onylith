@@ -1,0 +1,10 @@
+.DS_Store
+__pycache__/
+.cache/
+.venvs/
+bin/
+app/dist/
+models/own/*/
+convert-env/
+sources/
+release/

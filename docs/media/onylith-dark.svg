@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 260" width="1000" height="260" role="img" aria-label="Onylith">
+<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a948a"/><stop offset="1" stop-color="#085454"/></linearGradient></defs>
+<g transform="translate(20 10) scale(.234375)">
+<rect x="100" y="100" width="824" height="824" rx="186" fill="url(#g)"/>
+<path d="M512 279 735 459V664H470L350 769V664H289V459Z" fill="#fff" stroke="#fff" stroke-width="60" stroke-linejoin="round"/>
+<circle cx="512" cy="469" r="55" fill="#0a6b66"/><path d="M492 494H532L556 614H468Z" fill="#0a6b66"/>
+</g>
+<text x="285" y="178" textLength="560" lengthAdjust="spacingAndGlyphs" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="150" font-weight="600" fill="#f2f5f4">Onylith</text>
+</svg>

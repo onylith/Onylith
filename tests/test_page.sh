@@ -1,0 +1,20 @@
+#!/bin/bash
+# Onylith (c) 2026. Source-available, NOT open source: no copying into other work, no AI training. See LICENSE; parts of others: THIRD_PARTY.md
+# The statistics page in Chrome without a window, on its made-up figures: every state says what it should, the model's name stays text, and no script error. Pictures in .cache/stats-t/page.  Needs Google Chrome.
+cd "$(dirname "$0")/.."; C="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"; O=$PWD/.cache/stats-t/page; rm -rf $O; mkdir -p $O; [ -x "$C" ] || { echo "no Chrome: skipped"; exit 0; }
+one() { local k=$1 l=${LANG_:-en}; shift; "$C" --headless=new --disable-gpu --no-first-run --user-data-dir=$O/profile-$k-$RANDOM --hide-scrollbars --virtual-time-budget=9000 --enable-logging=stderr --v=0 "$@" "file://$PWD/src/stats.html?lang=$l#demo=${k%%-*}" 2> $O/$k.log; }
+W="--window-size=1000,900"; for k in writing reading thinking rest dense mistral empty gone key; do one $k --dump-dom $W > $O/$k.html & [ $(jobs -r | wc -l) -ge 4 ] && wait -n 2>/dev/null; done; wait
+for l in nl fr it; do for k in reading mistral rest empty; do LANG_=$l one $k-$l --dump-dom $W > $O/$k-$l.html & done; wait; done
+one rest-light --blink-settings=preferredColorScheme=1 --screenshot=$O/rest-light.png --window-size=1000,1700 > /dev/null & one mistral-dark --blink-settings=preferredColorScheme=0 --screenshot=$O/mistral-dark.png --window-size=1000,1700 >/dev/null & LANG_=fr one mistral-fr2 --blink-settings=preferredColorScheme=1 --screenshot=$O/mistral-fr.png --window-size=1000,1700 >/dev/null & one writing-small --blink-settings=preferredColorScheme=1 --screenshot=$O/writing-small.png --window-size=500,1900 >/dev/null & one reading-light --blink-settings=preferredColorScheme=1 --screenshot=$O/reading-light.png $W >/dev/null & wait; rm -rf $O/profile-*
+python3 -I - $O <<'P'
+import html, re, sys
+O = sys.argv[1]; bad = 0; want = {"writing": ["Writing", "last 3 seconds", "Computing (GPU)", "Example with made-up figures"], "reading": ["Reading your question", "of 4,116 tokens", "1 question is waiting", "Hot: the Mac"], "thinking": ["Thinking", "of them thinking"], "rest": ["At rest", "last answer", "40 of the 40 layers", "cancelled", "Guessed right: 60%"], "dense": ["fits in memory completely"], "mistral": ["(fast mode)", "Skipped experts mattered", "28 of the 40 layers"], "empty": ["Ask a question and the speed appears here."], "gone": ["The model is no longer running"], "key": ["protected with a key"]}
+src = open("src/stats.html").read(); T = {m[0]: __import__("json").loads(m[1]) for m in re.findall(r'^  "(\w+)": (\[.*?\]),?$', src, re.M)}; seen = {}
+for l, (n, lang) in enumerate((("nl", "nl"), ("fr", "fr"), ("it", "it")), 1):      # the other languages: nothing English left, and their own headings are there
+    for k in ("reading", "mistral", "rest", "empty"): want[f"{k}-{n}"] = [T[x][l] for x in ("title", "h1", "h2", "h3", "h4", "rate", "foot")] + [T[{"reading": "reading", "mistral": "writing"}.get(k, "idle")][l]]
+english = [v[0] for v in T.values() if "{" not in v[0] and len(v[0]) > 7 and v[0] not in v[1:]]
+for k, w in want.items():
+    t = open(f"{O}/{k}.html").read(); log = open(f"{O}/{k}.log").read(); body = re.sub(r"<(script|style).*?</\1>", "", t, flags=re.S); body = re.sub(r"<(\w+)[^>]*\shidden(=\"\")?[^>]*>[^<]*", "", body); x = html.unescape(re.sub(r"<[^>]+>", " ", body)); miss = [y for y in w if y not in x] + (["ENGLISH: " + y for y in english if re.search(re.escape(y) + r"(?!\w)", x)] if "-" in k else []) + (["lang"] if f'<html lang="{k[-2:] if "-" in k else "en"}"' not in t else []); err = [l for l in log.splitlines() if "CONSOLE" in l and ("rror" in l or "Refused" in l)]; odd = [y for y in ("NaN", "undefined", "Infinity", "null") if y in x]; html_in = "<b>qwen4" in body
+    good = not (miss or err or odd or html_in); bad += not good; print("ok   " if good else "WRONG", k, miss or "", odd or "", err[:2] or "", "name became HTML" if html_in else "")
+print("WRONG" if bad else "OK"); sys.exit(bad > 0)
+P

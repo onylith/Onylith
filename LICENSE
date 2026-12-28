@@ -1,0 +1,43 @@
+ONYLITH SOURCE-AVAILABLE LICENCE, version 1.0 (28 December 2026)
+Copyright (c) 2026 the author of Onylith. All rights reserved except as stated below.
+
+This source code is public so that everyone can read it and check what it does. It is NOT open source: you may not copy it into other work.
+By using or copying anything from this project you accept these terms. Without them you have no permission beyond what the law gives you.
+
+1. WHAT YOU MAY DO, FREE OF CHARGE
+   a. Read the code, and talk and write about it, with short quotations that name Onylith as the source.
+   b. Download it, build it and run it on computers that you or your organisation use, at home and at work, and keep the copies needed for that.
+   c. Look for faults and security problems, and report them.
+   d. Change it only to prepare a change that you propose to this project, or where the law allows it. For that you may keep your changed version in a fork on GitHub, as long as the proposal needs it.
+   What you write or make with the program is yours.
+
+2. WHAT YOU MAY NOT DO WITHOUT WRITTEN PERMISSION
+   a. Copy the code, or a part of it, into another program, project, product, course or data set.
+   b. Apart from 1d, pass it on, publish it again, sell it, rent it out, or offer it to others as a service, changed or unchanged.
+   c. Make other works from it, such as a translation into another programming language, and pass those on.
+   d. Remove or change this licence or the notices in the files.
+
+3. AI SYSTEMS AND AGENTS
+   a. The source code and texts may not serve as data to train, fine-tune, distil or evaluate AI models, nor be put in a data set or a search index made for that. Running the program is something else: you may use it with any model, and measure models with it.
+   b. No one may have an AI system or agent do what section 2 forbids, such as copying, rewriting, porting or re-creating this code for another project.
+   c. An AI assistant may read the code to help someone do what section 1 allows.
+   d. The rights holder expressly reserves all rights to text and data mining, as meant in Article 4(3) of Directive (EU) 2019/790.
+
+4. PARTS OF OTHERS
+   Some parts come from others or follow their work closely. They are listed in THIRD_PARTY.md under "Weights", "Code and close derivations in the engine" and "In the release package", and stay under their own licences, whose texts are in the folder licences/. Nothing here takes away a right those licences give you, or adds a condition to those parts. The same holds for models, which are not part of this project.
+
+5. GITHUB
+   Where this project is on GitHub, others may view it and use the fork button there, as GitHub's terms say. Apart from 1d, that gives no further permission.
+   To ask for written permission, open an issue in the project's repository on GitHub.
+
+6. CHANGES YOU PROPOSE
+   If you propose a change, you confirm that you may do so, and you allow the author to use, change and pass on that change as part of Onylith, for no payment and under any terms.
+
+7. END
+   These permissions end at once when you break these terms. They come back if you put it right within 30 days of noticing it or being told, the first time.
+
+8. NO WARRANTY
+   The program is provided as it is, without any warranty. As far as the law allows, the author is not liable for any damage that comes from it.
+
+9. THE LAW COMES FIRST
+   Rights that the law gives you and that cannot be taken away by a licence, stay yours. If a part of this text is not valid, the rest stays in force.
