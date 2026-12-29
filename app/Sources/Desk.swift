@@ -20,7 +20,7 @@ import UniformTypeIdentifiers
     @Published private(set) var busy: UUID?              // conversation being answered
     @Published var alert: String?
     @Published var drafts: [UUID: Draft] = [:]
-    let engine = Engine(), live = Live(), files = ChatFiles()
+    let engine = Engine(), live = Live(), files = ChatFiles(), fetcher = Fetcher()
     private var job: Task<Void, Never>?
     private var idle: Task<Void, Never>?
     private var readingSpeed: [String: Double] = [:]     // tokens per second, per model
@@ -39,6 +39,7 @@ import UniformTypeIdentifiers
         let r = files.load(); chats = r.chats
         if !r.unreadable.isEmpty { alert = r.unreadable.count == 1 ? "One chat could not be read. The file is still in the folder with chats." : "\(r.unreadable.count) chats could not be read. The files are still in the folder with chats." }
         refreshModels()
+        fetcher.finished = { [weak self] in self?.fetched($0) }
     }
 
     // MARK: models

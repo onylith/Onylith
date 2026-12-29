@@ -4,7 +4,7 @@
 Standard library only. It never touches the calculation core: everything goes through the engine's own local server. Texts on the screen are for the user.
 The idea of a launcher with a monitor next to the server is Strata's (MIT, github.com/Niko1221/Strata); this code is our own."""
 import ctypes, http.client, json, os, pathlib, re, secrets, select, signal, socket, statistics, subprocess, sys, termios, time, tty
-R = pathlib.Path(__file__).resolve().parent; OWN = R / "models/own"; RUN = R / ".cache/llm"; B, D, G, X = ("\033[1m", "\033[2m", "\033[32m", "\033[0m") if sys.stdout.isatty() else ("",) * 4
+R = pathlib.Path(__file__).resolve().parent; sys.path.insert(0, str(R / "tools")); import place; OWN = place.own(); RUN = R / ".cache/llm"; B, D, G, X = ("\033[1m", "\033[2m", "\033[32m", "\033[0m") if sys.stdout.isatty() else ("",) * 4
 ABOUT = {"gemma26-heretic": "Gemma 4 26B, uncensored: the fastest, good at Dutch", "qwen4-unbound": "Qwen4 35B, uncensored: the smartest; larger than the memory, works partly from the SSD", "ornith9-uncensored": "Ornith 9B, uncensored: fits easily, good for code", "mistral5-unbound": "Mistral 5 Nano 95B, uncensored: by far the largest; works mostly from the SSD and always thinks briefly", "minicpm5-unbound": "MiniCPM5 15B, uncensored: shortest wait, for English and code; weak at Dutch and math"}
 def models(): return [d for d in (sorted(OWN.iterdir()) if OWN.is_dir() else []) if (d / "index.json").exists() and not d.name.endswith(("-draft", "-flash", "-check"))]
 def size(d): return sum(f.stat().st_blocks * 512 for f in d.iterdir() if f.is_file()) / 1e9
@@ -14,7 +14,7 @@ def sh(*c):
 def num(x, n=1): return f"{x:.{n}f}"
 def pick(name=None):
     m = models()
-    if not m: sys.exit("There is no model in models/own yet. Get one with: ./onylith get qwen4 (31.8 GB). More about models: docs/MODELS.md")
+    if not m: sys.exit(f"There is no model in {place.short(OWN)} yet. Get one with: ./onylith get qwen4 (31.8 GB). More about models: https://github.com/onylith/Onylith/blob/main/docs/MODELS.md")
     if name:
         hit = [d for d in m if name.lower() in d.name]
         if len(hit) != 1: sys.exit(f"I do not know '{name}'. Choose from: " + ", ".join(d.name for d in m))
@@ -29,7 +29,7 @@ class Server:
         if not port:
             with socket.socket() as s: s.bind(("127.0.0.1", 0)); port = s.getsockname()[1]
         RUN.mkdir(parents=True, exist_ok=True); self.d, self.port, self.log = d, port, RUN / f"server-{port}.log"; t0 = time.time(); mark = secrets.token_hex(8)      # mark: how we know that the engine on this port is ours
-        if not (R / "bin/engine").exists(): sys.exit("The engine has not been built yet. First do: ./build.sh")
+        if not (R / "bin/engine").exists(): sys.exit("The engine is not there. Give the install line again." if place.INSTALLED else "The engine has not been built yet. First do: ./build.sh")
         cmd = [str(R / "bin/engine"), "serve", "--model", str(d), "--port", str(port), "--ctx", str(ctx), "--parent", str(os.getpid())] + (["--store", str(R / ".cache/prompts" / d.name), "--store-gb", "3"] if store else ["--store-gb", "0"]) + (["--stats", "on"] if stats else [])
         self.p = subprocess.Popen(cmd, stdout=open(self.log, "wb"), stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL, cwd=R, start_new_session=True, env={**os.environ, **(env or {}), "ENGINE_INSTANCE": mark})
         try:
@@ -107,7 +107,7 @@ def serve(name=None, port=8080, stats=False, agents=False, net=False, book=True)
             log = tail + new.decode(errors="replace"); cut = log.rfind("\n") + 1; log, tail = log[:cut], log[cut:]; held = log.rfind("the logbook waits") > log.rfind("the logbook goes on") if "the logbook waits" in log or "the logbook goes on" in log else held
             fresh = re.findall(r"read (\d+) \((\d+) kept, (\d+) from SSD\) in ([\d.]+) s, wrote (\d+) in ([\d.]+) s = ([\d.]+) t/s.*?drafts (\d+)/(\d+)", log); count += len(fresh); seen = (seen + fresh)[-12:]
             if tick % 5 == 0: mem = s.memory(); peak = max(peak, mem); sw = re.search(r"used = ([\d.,]+)M", sh("sysctl", "-n", "vm.swapusage")); cpu = sh("ps", "-o", "pcpu=", "-p", str(s.p.pid)).strip()
-            v = [f"{B}Onylith{X}   {ABOUT.get(d.name, d.name)}", *([s.slow] if s.slow else []), f"Address for other programs:     {G}http://127.0.0.1:{port}/v1{X}   {D}(on this Mac){X}", *([f"Dashboard in your browser:      {G}http://127.0.0.1:{port}/stats{X}   {D}(for Prometheus: /metrics){X}"] if stats else []), *([f"From other computers:           {G}http://{address()}:{port}/v1{X}", f"API key (required):             {G}{secret() if sys.stdout.isatty() else '-'}{X}   {D}(stored in .cache/llm/network-key){X}"] if net else []), *([f"From Docker or Colima:          {G}http://host.docker.internal:{port}/v1{X}", f"Set in the agent program:       context {(AGENTS - 4096) // 1000} (thousand tokens), at most 4096 tokens per answer, 1 worker. Requests wait their turn.", f"Log: {LOGS if book else 'off'}{'  WAITING: disk almost full or not writable' if held else ''}   {D}(summary: ./onylith logs){X}"] if agents or net else []), "", f"Memory     {num(mem)} GB (highest {num(peak)})     Swap of the Mac {sw[1].replace(',', '.') if sw else '?'} MB     Processor {cpu.replace(',', '.')}%", f"Requests   {count}", "", f"{B}{'newly read':>14} {'remembered':>10} {'read time':>9} {'written':>11} {'per second':>12} {'guessed right':>13}{X}"]
+            v = [f"{B}Onylith{X}   {ABOUT.get(d.name, d.name)}", *([s.slow] if s.slow else []), f"Address for other programs:     {G}http://127.0.0.1:{port}/v1{X}   {D}(on this Mac){X}", *([f"Dashboard in your browser:      {G}http://127.0.0.1:{port}/stats{X}   {D}(for Prometheus: /metrics){X}"] if stats else []), *([f"From other computers:           {G}http://{address()}:{port}/v1{X}", f"API key (required):             {G}{secret() if sys.stdout.isatty() else '-'}{X}   {D}(stored in {place.short(f)}){X}"] if net else []), *([f"From Docker or Colima:          {G}http://host.docker.internal:{port}/v1{X}", f"Set in the agent program:       context {(AGENTS - 4096) // 1000} (thousand tokens), at most 4096 tokens per answer, 1 worker. Requests wait their turn.", f"Log: {LOGS if book else 'off'}{'  WAITING: disk almost full or not writable' if held else ''}   {D}(summary: ./onylith logs){X}"] if agents or net else []), "", f"Memory     {num(mem)} GB (highest {num(peak)})     Swap of the Mac {sw[1].replace(',', '.') if sw else '?'} MB     Processor {cpu.replace(',', '.')}%", f"Requests   {count}", "", f"{B}{'newly read':>14} {'remembered':>10} {'read time':>9} {'written':>11} {'per second':>12} {'guessed right':>13}{X}"]
             for a, k, disk, t, n, _, tps, ok, of in seen[-12:]: v.append(f"{int(a) - int(k):>14} {k:>10} {t + ' s':>9} {n:>11} {tps:>12} {(f'{100 * int(ok) // int(of)}%' if int(of) else '-'):>13}")
             print("\033[H\033[2J" * bool(D) + "\n".join(v) + f"\n\n{D}q = stop{X}", flush=True); tick += 1
             if tt and select.select([0], [], [], 1)[0]:
@@ -132,23 +132,30 @@ def bench(name=None):
         finally: s.stop()
     print(f"{D}t/s = tokens per second; a token is about three quarters of a word. Writing: the median of four tasks.{X}")
 HELP = f"""{B}./onylith{X}                    choose a model and talk to it
-{B}./onylith get qwen4{X}          download a model that is ready to use
+{B}./onylith get qwen4{X}          download a model that is ready to use (also: gemma, ornith, mistral)
 {B}./onylith chat gemma{X}         talk to a model right away
 {B}./onylith server qwen4{X}       server for other programs, with live figures (port 8080)
 {B}./onylith server qwen4 --dashboard{X}   the same, with a dashboard in your browser and figures for Prometheus
 {B}./onylith server qwen4 --agents{X}      for agent programs such as Artex: longer chats (40,960 tokens), reachable from a container
 {B}./onylith server qwen4 --network{X}     the same, but also for other computers on your network, with an API key
 {B}./onylith logs{X}               what agent programs did, where the time went and what went wrong (--days 1, --show NUMBER; to turn it off: --no-log with the server)
+{B}./onylith doctor{X}             is everything in order? Says what is wrong and what to do about it (--full: also reads every model file)
 {B}./onylith bench{X}              short speed test of all your models (or: ./onylith bench gemma)
 {B}./onylith version{X}            which version this is
 {B}./onylith models{X}             which models there are"""
+class Named:      # started as the installed command `onylith`: then that is also what the texts on the screen say
+    def __init__(self, f): self.f = f
+    def write(self, s): return self.f.write(s.replace("./onylith", self.me))
+    def __getattr__(self, n): return getattr(self.f, n)
 if __name__ == "__main__":
+    if place.INSTALLED: Named.me = "onylith" if pathlib.Path(sys.argv[0]).is_symlink() else sys.argv[0]; sys.stdout, sys.stderr = Named(sys.stdout), Named(sys.stderr)
     a = sys.argv[1:]; board, many, net, book = "--dashboard" in a, "--agents" in a, "--network" in a, "--no-log" not in a; a = [x for x in a if x not in ("--dashboard", "--agents", "--network", "--no-log")]; [signal.signal(x, lambda *_: sys.exit(1)) for x in (signal.SIGTERM, signal.SIGHUP)]; c = a[0] if a else "chat"
     try:
         if c == "chat": chat(*a[1:2])
         elif c == "server": serve(a[1] if len(a) > 1 else None, int(a[2]) if len(a) > 2 else 8080, board, many, net, book)
         elif c == "logs": sys.path.insert(0, str(R / "tools")); import logs; logs.main(a[1:], LOGS)
         elif c == "bench": bench(*a[1:2])
+        elif c == "doctor": sys.path.insert(0, str(R / "tools")); import doctor; sys.exit(doctor.main(*a[1:]))
         elif c == "get": sys.path.insert(0, str(R / "tools")); import get_model; sys.exit(get_model.main(*a[1:2]))
 
         elif c == "version": print((R / "VERSION").read_text().strip())
@@ -156,4 +163,4 @@ if __name__ == "__main__":
             if not models(): pick()
             for d in models(): print(f"{B}{d.name:<22}{X}{num(size(d)):>5} GB  {ABOUT.get(d.name, '')}")
         else: print(HELP)
-    except KeyboardInterrupt: print("\nStopped.")
+    except (KeyboardInterrupt, EOFError): print("\nStopped.")

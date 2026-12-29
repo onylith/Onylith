@@ -13,6 +13,6 @@ rm -rf "$A"; mkdir -p "$A/Contents/MacOS" "$A/Contents/Resources/engine/bin" "$A
 mv "$W/Onylith.new" "$A/Contents/MacOS/Onylith"; cp Info.plist "$A/Contents/"
 rm -rf "$W/Onylith.iconset"; "$W/icon" "$W/Onylith.iconset"; iconutil -c icns "$W/Onylith.iconset" -o "$A/Contents/Resources/Onylith.icns"
 E=$A/Contents/Resources/engine; cp "$R/bin/engine" "$E/bin/"; cp "$R"/src/{kernels,wide,moe,nemo}.metal "$R/src/stats.html" "$E/src/"; cp -c "$R"/models/own/tokenizer*.bin "$E/"; cp -R "$R/licences" "$E/"; cp "$R/THIRD_PARTY.md" "$E/licences/Overview.md"; cp "$R/LICENSE" "$E/licences/Onylith.txt"
-mkdir -p "$A/Contents/Resources/en.lproj"
+cp "$R/tools/models.json" "$A/Contents/Resources/"; mkdir -p "$A/Contents/Resources/en.lproj"
 # Signed for this Mac only ("-"). For other people's Macs an Apple Developer certificate and notarization are needed: SIGN="Developer ID Application: ..." ./build.sh
 S=${SIGN:--}; O=(); [ "$S" = - ] || O=(--options runtime --timestamp); codesign --force -s "$S" ${O[@]+"${O[@]}"} "$E/bin/engine"; codesign --force -s "$S" ${O[@]+"${O[@]}"} "$A"; codesign --verify --strict "$A"; echo "built $A"

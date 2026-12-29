@@ -21,7 +21,7 @@ struct ModelInfo: Identifiable, Equatable {
     ]
     /// Reads the folder; half copied models and helper models are left out.
     static func find(in folder: URL) -> [ModelInfo] {
-        let f = FileManager.default
+        let f = FileManager.default, folder = folder.resolvingSymlinksInPath()      // a link to another disk is fine too
         let dirs = ((try? f.contentsOfDirectory(at: folder, includingPropertiesForKeys: [.isDirectoryKey])) ?? []).sorted { $0.lastPathComponent < $1.lastPathComponent }
         return dirs.compactMap { d -> ModelInfo? in
             let id = d.lastPathComponent

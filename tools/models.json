@@ -6,17 +6,186 @@
   "revision": "v1.0.0",
   "license": "Apache-2.0. Qwen4-35B-A3B-Unbound by nokeep (https://nokeep.ai); see NOTICE next to the model",
   "files": {
-   "qwen4-flash/LICENSE": [11338, "a627d1cd8b9abccee0c3ac29ad065ca794927b6c3b5e88680dbc0c9c8655c075"],
-   "qwen4-flash/books.bin": [71516160, "0ce94bcb2467bac4f5841c1de5a34b73a4595a859e85d44a646f113ae4ae7593"],
-   "qwen4-flash/fixed.bin": [150915584, "f76f68b3d8cdc4698651cf9c139bf2e57f7397bfb08dddcbd79b28438040ad37"],
-   "qwen4-flash/index.json": [8181, "85660e67386e9b086f256d3ee9d2f582b8ea9488dc0e28a13e0bb4a126344f5f"],
-   "qwen4-unbound/LICENSE": [11544, "bbedc3fda3305820b977265f01b8619d87570a6739de3a5582c3464840f1e57a"],
-   "qwen4-unbound/NOTICE": [1457, "e85133e224f3cb3acdde39cbaecc2f4855cebbc4d08c6a52a2d50fb2cdbfea7c"],
-   "qwen4-unbound/ahead.bin": [41943232, "1d142e0fba2a8bb7ae0c7bdf06504e2b5b62a03f68f1b2e948bdb64f598d56b6"],
-   "qwen4-unbound/experts.bin": [18119393280, "2fde3168e4ebc6efa76a09fd6bbdc7f2fba9dc69186a834040d5c53242ac6acb"],
-   "qwen4-unbound/fixed.bin": [1874695680, "0e6c6c272869017a3667a2afcf39cb4184d08090b8e97edb854ea7b398e2a49a"],
-   "qwen4-unbound/index.json": [99261, "d66d07db0c9589366bda6fb8da0d80a57d59cbd733a1503272149e666d43be26"],
-   "qwen4-unbound/ngram.bin": [11520258048, "7d70d712e3a07ec795eb2c433b5dcd437c2235a23ddcfb94b583eff1cc043adf"]
+   "qwen4-flash/LICENSE": [
+    11338,
+    "a627d1cd8b9abccee0c3ac29ad065ca794927b6c3b5e88680dbc0c9c8655c075"
+   ],
+   "qwen4-flash/books.bin": [
+    71516160,
+    "0ce94bcb2467bac4f5841c1de5a34b73a4595a859e85d44a646f113ae4ae7593"
+   ],
+   "qwen4-flash/fixed.bin": [
+    150915584,
+    "f76f68b3d8cdc4698651cf9c139bf2e57f7397bfb08dddcbd79b28438040ad37"
+   ],
+   "qwen4-flash/index.json": [
+    8181,
+    "85660e67386e9b086f256d3ee9d2f582b8ea9488dc0e28a13e0bb4a126344f5f"
+   ],
+   "qwen4-unbound/LICENSE": [
+    11544,
+    "bbedc3fda3305820b977265f01b8619d87570a6739de3a5582c3464840f1e57a"
+   ],
+   "qwen4-unbound/NOTICE": [
+    1457,
+    "e85133e224f3cb3acdde39cbaecc2f4855cebbc4d08c6a52a2d50fb2cdbfea7c"
+   ],
+   "qwen4-unbound/ahead.bin": [
+    41943232,
+    "1d142e0fba2a8bb7ae0c7bdf06504e2b5b62a03f68f1b2e948bdb64f598d56b6"
+   ],
+   "qwen4-unbound/experts.bin": [
+    18119393280,
+    "2fde3168e4ebc6efa76a09fd6bbdc7f2fba9dc69186a834040d5c53242ac6acb"
+   ],
+   "qwen4-unbound/fixed.bin": [
+    1874695680,
+    "0e6c6c272869017a3667a2afcf39cb4184d08090b8e97edb854ea7b398e2a49a"
+   ],
+   "qwen4-unbound/index.json": [
+    99261,
+    "d66d07db0c9589366bda6fb8da0d80a57d59cbd733a1503272149e666d43be26"
+   ],
+   "qwen4-unbound/ngram.bin": [
+    11520258048,
+    "7d70d712e3a07ec795eb2c433b5dcd437c2235a23ddcfb94b583eff1cc043adf"
+   ]
   }
+ },
+ "gemma": {
+  "main": "gemma26-heretic",
+  "about": "Gemma 4 26B, uncensored, with its draft model",
+  "repo": "onylith/Gemma-4-26B-A4B-Heretic-Onylith",
+  "revision": "v1.0.0",
+  "license": "Apache-2.0, by the model cards of Google DeepMind and coder3101; see NOTICE next to the model",
+  "files": {
+   "gemma26-heretic/LICENSE": [
+    10173,
+    "a6cba85bc92e0cff7a450b1d873c0eaa2e9fc96bf472df0247a26bec77bf3ff9"
+   ],
+   "gemma26-heretic/NOTICE": [
+    500,
+    "aad3894d459da69dd2bc3716324d7a9d61ce006a4db54c942b750b89522f1913"
+   ],
+   "gemma26-heretic/experts.bin": [
+    12897484800,
+    "b0568a8b45dd69112f9447f009cb445697939e2e85a4af21ed13fb14875c4799"
+   ],
+   "gemma26-heretic/fixed.bin": [
+    1631467008,
+    "dd7b15e636c754e9c1337b88ab103bb41b70719dcfc31100b092605865c8fef8"
+   ],
+   "gemma26-heretic/index.json": [
+    58293,
+    "aea127e662cb2e557e2cfb285d30d73596bc00ac4b73cc2b3d5033203b248968"
+   ],
+   "gemma26-heretic-draft/LICENSE": [
+    10173,
+    "a6cba85bc92e0cff7a450b1d873c0eaa2e9fc96bf472df0247a26bec77bf3ff9"
+   ],
+   "gemma26-heretic-draft/NOTICE": [
+    358,
+    "8aa3c96df4700866409d9bd53228848e1951d46237f9faf28fa848d3e6cbc8de"
+   ],
+   "gemma26-heretic-draft/fixed.bin": [
+    236115456,
+    "a14af961ac652727feaa033005279178e26ee2dab8fff39ee7a79c510b090002"
+   ],
+   "gemma26-heretic-draft/index.json": [
+    4682,
+    "1f6489f2bb27ce4ac1d7586a16538bbbf6f657b28d69bc01632d3fbce1ac4bdb"
+   ]
+  }
+ },
+ "ornith": {
+  "main": "ornith9-uncensored",
+  "about": "Ornith 1.5 9B, uncensored, with its draft model",
+  "repo": "onylith/Ornith-1.5-9B-Obliterated-Onylith",
+  "revision": "v1.0.0",
+  "license": "MIT, by the model cards of ornith-ai and OBLITERATUS; see NOTICE next to the model",
+  "files": {
+   "ornith9-uncensored/LICENSE": [
+    1036,
+    "5afc22050b6dfd55677fab336d50f1ac0b9173a53a4cb6bb99b9ef2525b3306c"
+   ],
+   "ornith9-uncensored/NOTICE": [
+    462,
+    "07956f6489e908f4c2f2c742351f369476d0e6e684e9debe37f0c5b116ac7cbf"
+   ],
+   "ornith9-uncensored/fixed.bin": [
+    5047093248,
+    "90d2fd10470de4be061b78c03f838387974d35c5abb0a7232468a136e6e381ef"
+   ],
+   "ornith9-uncensored/index.json": [
+    43550,
+    "68b713a9bf50c56f3d7f06f82afa2af3f4885766d854aaddd74a47b54de84280"
+   ],
+   "ornith9-flash/LICENSE": [
+    1036,
+    "5afc22050b6dfd55677fab336d50f1ac0b9173a53a4cb6bb99b9ef2525b3306c"
+   ],
+   "ornith9-flash/NOTICE": [
+    319,
+    "c8c22dc183693afa973a7787c4e5dee37b104c0938b898c4714c47cb6db0ce22"
+   ],
+   "ornith9-flash/fixed.bin": [
+    726780928,
+    "5e52d0f8b41a68f5daa2c2f326f0ad20ffc9b4dc44ca4ea45334060adff5894e"
+   ],
+   "ornith9-flash/index.json": [
+    7175,
+    "dfac838c1890a1ec1061d2ee4a3ec04a6c877b2073ec9a96f44dc43c52cb03ff"
+   ]
+  }
+ },
+ "mistral": {
+  "main": "mistral5-unbound",
+  "about": "Mistral 5 Nano 95B, uncensored; a trial: very large and slow",
+  "repo": "onylith/Mistral-5-Nano-95B-A7B-Unbound-Onylith",
+  "revision": "v1.0.0",
+  "license": "Mistral 5 Ecosystem Open-Weight License, with conditions for companies. Mistral-5-Nano-95B-A7B-Unbound by nokeep (https://nokeep.ai); see LICENSE.md and NOTICE next to the model",
+  "files": {
+   "mistral5-unbound/LICENSE.md": [
+    3011,
+    "4d32df25ef251fcbca72b6e341b0c5c8980a70c2ab406fd127500b7b6862975d"
+   ],
+   "mistral5-unbound/NOTICE": [
+    1117,
+    "377b3600c1fe3741b0c985af68cbef663b71983d256c6094864e64df006df435"
+   ],
+   "mistral5-unbound/embed.bin": [
+    1610612736,
+    "b3f42f3fb5c7bdb98093d5f9671498f423a0e6336fc6d79f918fae898e12ece3"
+   ],
+   "mistral5-unbound/experts.bin": [
+    49627004928,
+    "7400e992fae51e3b2bf31f6485345c1f2adcfbf1d8085d1a715495d8149abc1e"
+   ],
+   "mistral5-unbound/fixed.bin": [
+    3220849670,
+    "c13325ef7259f211b57dbf706375ee9abe925b3a4c0255673ce1f7756ba73e97"
+   ],
+   "mistral5-unbound/index.json": [
+    103373,
+    "544393f6a40f559fa8b0107ebd767964aec9332a7452d18f1c5c1d96de4cac00"
+   ],
+   "mistral5-draft/LICENSE.md": [
+    3011,
+    "4d32df25ef251fcbca72b6e341b0c5c8980a70c2ab406fd127500b7b6862975d"
+   ],
+   "mistral5-draft/NOTICE": [
+    1117,
+    "377b3600c1fe3741b0c985af68cbef663b71983d256c6094864e64df006df435"
+   ],
+   "mistral5-draft/fixed.bin": [
+    83402240,
+    "eed5ecd25fe394483ed9408c4646e60323760affcd978ca292e0e18862be293c"
+   ],
+   "mistral5-draft/index.json": [
+    1822,
+    "23bbf2433d9c202cd26a18a903bb0615a207cad762ae25774a0c636901711c74"
+   ]
+  },
+  "trial": true
  }
 }

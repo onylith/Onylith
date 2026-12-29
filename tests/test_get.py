@@ -24,7 +24,7 @@ class H(http.server.BaseHTTPRequestHandler):
         except OSError: pass
         if n < len(out): self.close_connection = True; self.connection.close()
 s = http.server.ThreadingHTTPServer(("127.0.0.1", 0), H); threading.Thread(target=s.serve_forever, daemon=True).start()
-(T / "tools").mkdir(); shutil.copy(R / "tools/get_model.py", T / "tools"); own = T / "models/own"
+(T / "tools").mkdir(); shutil.copy(R / "tools/get_model.py", T / "tools"); shutil.copy(R / "tools/place.py", T / "tools"); own = T / "models/own"
 def manifest(**more): (T / "tools/models.json").write_text(json.dumps({"big": {"main": "big-unbound", "about": "A test", "repo": "x/y", "revision": "abc", "license": "none", "files": {f: [len(b), hashlib.sha256(b).hexdigest()] for f, b in data.items()}, **more}}))
 def run(name="big", code=0, py=sys.executable): r = subprocess.run([py, str(T / "tools/get_model.py"), *([name] if name else [])], capture_output=True, text=True, env={**os.environ, "ONYLITH_HUB": f"http://127.0.0.1:{s.server_port}"}); return r.returncode == code, r.stdout + r.stderr
 def whole(): return all((own / f).exists() and (own / f).read_bytes() == b for f, b in data.items()) and not list(own.glob(".get*"))
@@ -40,7 +40,9 @@ fresh(); w.mkdir(parents=True); (w / "experts.bin.part").write_bytes(data["big-u
 fresh(); (own / "big-flash").mkdir(); (own / "big-flash/index.json").write_text("mine"); g, o = run(); ok("what is there stays as it is", g and (own / "big-flash/index.json").read_text() == "mine" and (own / "big-unbound/index.json").exists(), o)
 fresh(); (own / "big-unbound").mkdir(); (own / "big-unbound/fixed.bin").write_text("half"); g, o = run(code=1); ok("an incomplete folder is not overwritten", g and (own / "big-unbound/fixed.bin").read_text() == "half" and "not complete" in o, o)
 fresh(); manifest(files={**{f: [len(b), hashlib.sha256(b).hexdigest()] for f, b in data.items()}, "big-unbound/huge.bin": [10 ** 15, "0" * 64]}); g, o = run(code=1); ok("too little room: nothing is fetched", g and "Not enough room" in o and not asked, (o, asked))
-manifest(); fresh(); mode["garbage"] = 2; g, o = run(); ok("something that is not HTTP", g and whole(), o); fresh(); mode["chunked"] = 1; g, o = run(); ok("an answer in pieces that breaks off", g and whole() and "Traceback" not in o, o)
+manifest(); fresh(); w.mkdir(parents=True); (w / "fixed.bin").write_bytes(b"x" * len(data["big-unbound/fixed.bin"])); (w.parent / "revision").write_text("older"); g, o = run(); ok("a finished file of another version is not trusted", g and whole(), o)
+fresh(); w.mkdir(parents=True); (w / "fixed.bin").write_bytes(data["big-unbound/fixed.bin"]); g, o = run(); ok("a good one is kept", g and whole() and not any(f == "big-unbound/fixed.bin" for f, _ in asked), (o, asked))
+fresh(); mode["garbage"] = 2; g, o = run(); ok("something that is not HTTP", g and whole(), o); fresh(); mode["chunked"] = 1; g, o = run(); ok("an answer in pieces that breaks off", g and whole() and "Traceback" not in o, o)
 fresh(); mode["slow"] = 0.3; both = []; t = [threading.Thread(target=lambda: both.append(run(code=0))) for _ in range(2)]; t[0].start(); time.sleep(0.4); t[1].start(); [x.join() for x in t]; mode["slow"] = 0; ok("two at the same time: one refuses, the model is right", whole() and sorted(x[0] for x in both) == [False, True] and any("Another window" in x[1] for x in both), both)
 fresh(); w.mkdir(parents=True); w.chmod(0o500); g, o = run(code=1); w.chmod(0o700); ok("a folder that cannot be written: said at once", g and "cannot be written" in o, o); fresh()
 for f in ("../x/y", "a/../../y", "/etc/x", "a/b/c"): manifest(files={f: [5, "0" * 64]}); g, o = run(code=1); ok(f"a path outside the folder is refused: {f}", g and "damaged" in o and not asked, o)

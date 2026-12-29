@@ -1,5 +1,7 @@
 # Onylith manual
 
+**Installed with the one line?** Then type `onylith` instead of `./onylith`, in any folder. The folder of the package is `~/.onylith` (hidden; `cd ~/.onylith` brings you there), and the models are in the folder that the app uses, normally `~/Library/Application Support/Onylith/Models`.
+
 This manual is about the terminal package. The app explains itself on the screen; installing it is in [INSTALL.md](INSTALL.md#the-app).
 
 Give all commands in the folder of the terminal package, or in the folder of the source code if you built Onylith yourself.
@@ -17,6 +19,7 @@ Give all commands in the folder of the terminal package, or in the folder of the
 | `./onylith server qwen4 --agents` | for agent programs: a context of 40,960 tokens, a log, reachable from a container |
 | `./onylith server qwen4 --network` | the same, also for other computers on your network, with an API key |
 | `./onylith logs` | summary of the log |
+| `./onylith doctor` | is everything in order? Says what is wrong and what to do about it. `--full` also reads every model file to the end, and compares the models of `./onylith get` with their list (Qwen4: half a minute or more) |
 | `./onylith bench` | short speed test of all your models |
 | `./onylith models` | which models there are |
 | `./onylith version` | which version this is |
@@ -41,7 +44,7 @@ After every answer you see how much was read and written, how fast that went and
 - **Gemma** for quick chats and Dutch.
 - **Ornith** when other programs are open: it uses 7.6 GB instead of almost 12.
 - **MiniCPM5** for English and code with a short wait. Weak at Dutch and math.
-- **Mistral** is the largest (55 GB), but also the slowest, and still a trial. You cannot convert it yourself with this package yet.
+- **Mistral** is the largest (55 GB), but also the slowest, and still a trial. Get it with `./onylith get mistral`; the app does not offer it.
 
 ## The server on your network
 

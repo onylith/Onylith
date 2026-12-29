@@ -1,16 +1,21 @@
 # Downloading and converting models for Onylith
 
-The models are not in the download: they are 5 to 55 GB in size and have their own licences. You get them from Hugging Face, and the package converts them to the format of this engine.
+**Installed with the one line?** Then type `onylith` instead of `./onylith`, in any folder. The folder of the package is `~/.onylith` (hidden; `cd ~/.onylith` brings you there), and the models are in the folder that the app uses, normally `~/Library/Application Support/Onylith/Models`.
 
-## The short way: Qwen4
+The models are not in the download: they are 5 to 55 GB in size and have their own licences. You get them from Hugging Face, ready to use, or you convert the original yourself.
+
+## The short way
 
 ```
-./onylith get qwen4
+./onylith get qwen4       31.8 GB
+./onylith get gemma       14.8 GB
+./onylith get ornith       5.8 GB
+./onylith get mistral     54.5 GB, a trial
 ```
 
-This downloads Qwen4 35B with its draft model, already converted (31.8 GB instead of 115), checks every file and puts it in `models/own`. Does it stop halfway? Give the same command again; it goes on where it was. The files are on [Hugging Face](https://huggingface.co/onylith/Qwen4-35B-A3B-Unbound-Onylith).
+This downloads a model with its draft model, already converted, checks every file and puts it in `models/own`. Does it stop halfway? Give the same command again; it goes on where it was. The files are on [Hugging Face](https://huggingface.co/onylith). The app downloads them too, except Mistral.
 
-The other models you still convert yourself, as described below.
+MiniCPM5 you still convert yourself, as described below. For the others that is only needed if you want to make the files yourself.
 
 **Do you already have converted models**, for example from another Mac? Put the folders in `models/own` and you are done. Also bring the small folder with `-flash` or `-draft`: that is the draft model, and without it writing is much slower.
 
@@ -107,7 +112,7 @@ This model does not need a draft model.
 
 ## Mistral 5 Nano 95B
 
-There are no instructions for this one yet. Converting it takes an extra step with sample text of your own, and that step has not been made suitable for others yet. Also read the licence first: `licences/Mistral-5-Ecosystem-Open-Weight.md`.
+Get it with `./onylith get mistral`. There are no instructions for converting it yourself yet: that takes an extra step with sample text of your own, and that step has not been made suitable for others yet. Also read the licence first: `licences/Mistral-5-Ecosystem-Open-Weight.md`.
 
 ## Checking
 
@@ -118,7 +123,7 @@ If `./onylith` says at the start that the draft model is missing, it is not in t
 
 ## Models in the app
 
-In Onylith, choose the folder `models/own` in Settings. The app and `./onylith` can use the same folder, but do not run them at the same time.
+After the one-line install there is nothing to choose: the terminal uses the models of the app. With an unpacked package, choose its folder `models/own` in Settings. The app and `./onylith` can use the same folder, but do not run them at the same time.
 
 ## If you offer a model to others
 

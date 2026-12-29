@@ -32,7 +32,7 @@ private struct Models: View {
     var body: some View {
         Form {
             Section {
-                if desk.models.isEmpty { Text("No models found.").foregroundStyle(Look.soft) }
+                if desk.models.isEmpty { Text("No models found yet.").foregroundStyle(Look.soft) }
                 ForEach(desk.models) { m in
                     HStack(alignment: .top) {
                         VStack(alignment: .leading, spacing: 3) {
@@ -43,8 +43,9 @@ private struct Models: View {
                     }.padding(.vertical, 2)
                 }
             Foot("These models are uncensored: they also answer where other assistants refuse. What you do with an answer is your responsibility.") }
+            if !desk.offers.isEmpty { Section { ForEach(desk.offers) { FetchCard(fetcher: desk.fetcher, offer: $0, framed: false) } } header: { Text("Download") } }
             Section {
-                LabeledContent("Folder") { HStack { Text(desk.settings.folder.path).lineLimit(1).truncationMode(.middle).textSelection(.enabled); FolderButton(title: "Change…") } }
+                LabeledContent("Folder") { HStack { Text(desk.settings.folder.path).lineLimit(1).truncationMode(.middle).textSelection(.enabled); FolderButton(fetcher: desk.fetcher, title: "Change…") } }
                 Picker("Unload from memory", selection: $desk.settings.idleMinutes) { Text("after 5 minutes").tag(5); Text("after 15 minutes").tag(15); Text("after an hour").tag(60); Text("never").tag(0) }
             Foot("A model uses a lot of memory. After a while without questions \(Product.name) frees it; the next question then takes a few seconds longer.") }
         }.formStyle(.grouped).onAppear { desk.refreshModels() }
@@ -57,7 +58,7 @@ private struct Privacy: View {
     @State private var size: Int64 = 0
     var body: some View {
         Form {
-            Section { Label(Place.portable ? "\(Product.name) sends nothing to the internet. Your chats are in the folder \"\(Place.home.lastPathComponent)\" next to the app. Anyone who gets hold of that disk can read them, unless the disk itself is encrypted." : "\(Product.name) sends nothing to the internet. Your chats are on this Mac, readable only by your user account. Turn on FileVault to protect them also if the Mac is stolen.", systemImage: "lock.shield").fixedSize(horizontal: false, vertical: true); Foot("If you make backups with Time Machine, your chats are in there too. If you delete a chat here, it stays in older backups.") }
+            Section { Label(Place.portable ? "\(Product.name) sends nothing about you to the internet. It only connects when you download a model. Your chats are in the folder \"\(Place.home.lastPathComponent)\" next to the app. Anyone who gets hold of that disk can read them, unless the disk itself is encrypted." : "\(Product.name) sends nothing about you to the internet. It only connects when you download a model. Your chats are on this Mac, readable only by your user account. Turn on FileVault to protect them also if the Mac is stolen.", systemImage: "lock.shield").fixedSize(horizontal: false, vertical: true); Foot("If you make backups with Time Machine, your chats are in there too. If you delete a chat here, it stays in older backups.") }
             Section {
                 Toggle("Keep text already read, for faster answers", isOn: $desk.settings.rememberPrompts)
                 LabeledContent("In use now", value: ByteCountFormatter.string(fromByteCount: size, countStyle: .file))

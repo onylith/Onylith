@@ -1,0 +1,36 @@
+# Makes a release when a version label (v1.2.3) is pushed. The files were built and tested on a real Mac, because a GitHub machine cannot run the models.
+# They wait in the branch files-v1.2.3, which is deleted afterwards. This checks them against SHA256SUMS and against the install script, and publishes them.
+name: release
+on:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    env:
+      TAG: ${{ github.ref_name }}
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Fetch the files and the source
+        run: |
+          git clone -q --depth 1 --branch "files-$TAG" "https://github.com/$GH_REPO.git" files
+          git clone -q --depth 1 --branch "$TAG" "https://github.com/$GH_REPO.git" source
+      - name: Check them
+        working-directory: files
+        run: |
+          V="${TAG#v}"; ZIP="onylith-engine-$V-macos-arm64.zip"; DMG="Onylith-$V.dmg"
+          [ "$(cat ../source/VERSION)" = "$V" ]
+          [ "$(cut -c67- SHA256SUMS | sort | tr '\n' ' ')" = "$(printf '%s\n' "$ZIP" "$DMG" | sort | tr '\n' ' ')" ]
+          sha256sum --strict -c SHA256SUMS
+          cmp install.sh ../source/install.sh
+          grep -qx "VERSION=$V" install.sh
+          grep -qx "ZIP_SHA=$(sha256sum "$ZIP" | cut -d' ' -f1)" install.sh
+          grep -qx "DMG_SHA=$(sha256sum "$DMG" | cut -d' ' -f1)" install.sh
+      - name: Publish
+        working-directory: files
+        run: |
+          V="${TAG#v}"
+          gh release create "$TAG" --verify-tag --title "Onylith $V" --notes-file NOTES.md "Onylith-$V.dmg" "onylith-engine-$V-macos-arm64.zip" install.sh SHA256SUMS

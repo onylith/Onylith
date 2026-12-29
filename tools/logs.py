@@ -6,7 +6,7 @@ def calls(x):
     """The calls in a message; programs can send anything, also things that are not a message."""
     c = x.get("tool_calls") if isinstance(x, dict) else None; return [k["function"] for k in c if isinstance(k, dict) and isinstance(k.get("function"), dict)] if isinstance(c, list) else []
 def load(folder, days=None):
-    since = time.time() - days * 86400 if days else 0; reqs, texts, other = [], {}, collections.Counter(); bad = 0; starts = set(); ready = []; begun = {}; known = set()
+    since = time.time() - days * 86400 if days else 0; reqs, texts, other = [], {}, collections.Counter(); bad = 0; starts = set(); ready = []; begun = {}; known = set(); early = {}
     for f in sorted(pathlib.Path(folder).glob("agent-*.jsonl")):
         if f.stat().st_mtime < since: continue
         run = f.name.split("-")[-2]
@@ -15,12 +15,13 @@ def load(folder, days=None):
             except ValueError: bad += 1; continue      # the last line, when the Mac or the engine stopped in the middle of it
             k = j.get("kind")
             if k in ("message", "tools"): texts[k + j["n"]] = j["v"]
+            elif k == "request" and j["at"] < since and "saved_gb" in j: early[run] = (j["saved_gb"], j.get("shared_gb", 0))      # what this start of the engine had written before the chosen days
             elif k == "request" and j["at"] >= since: j["run"] = run; reqs.append(j); known.add(j.get("id"))
             elif k == "refused" and j["at"] >= since: other[(j["code"], j["from"])] += int(j.get("times", 1))
             elif k == "start": starts.add((run, f.name[6:14]))
             elif k == "begun" and j["at"] >= since: begun[j["id"]] = j
             elif k == "prepared": ready.append(j)
-    reqs.sort(key=lambda r: r["at"]); return reqs, texts, other, bad, len({r for r, _ in starts}), ready, [j for i, j in begun.items() if i not in known]
+    reqs.sort(key=lambda r: r["at"]); [r.__setitem__("before_gb", early.get(r["run"], (0, 0))) for r in reqs]; return reqs, texts, other, bad, len({r for r, _ in starts}), ready, [j for i, j in begun.items() if i not in known]
 def conversations(reqs):
     """Gives each request the conversation it belongs to: it goes on where an earlier request of the same list of messages stopped."""
     known = {}; n = 0
@@ -49,6 +50,10 @@ def report(folder, days=None):
         idle = S("read_s", [r for r in R if "out" not in r]); prep = sum(j.get("seconds", 0) for j in ready)
         if idle: P(f"  read for nothing: {num(idle)} s, for programs that hung up")
         if prep: P(f"  preparation between the questions: {num(prep)} s (stops as soon as someone is waiting)")
+        top = {}
+        for r in R:
+            if "saved_gb" in r: top[r["run"]] = max(top.get(r["run"], (0, 0)), (r["saved_gb"] - r["before_gb"][0], r["shared_gb"] - r["before_gb"][1]))      # each start of the engine counts from zero
+        if top: a, b = (sum(x[i] for x in top.values()) for i in (0, 1)); P(f"  written to the SSD to remember text: {num(a)} GB ({num(b)} GB more was already there)")
         if S("experts"): P(f"  from the SSD {num(100 * (S('missed') + S('early')) / S('experts'))}% of the experts, {num(S('ssd_s'))} s of reading from it while writing")
         P(f"\n{'':<24}{'median':>9}{'95%':>9}{'highest':>9}")
         for k, n in (("waited_s", "waiting for a turn (s)"), ("read_s", "reading (s)"), ("write_s", "writing (s)"), ("prompt", "question (tokens)"), ("out", "answer (tokens)"), ("before_me", "waiting ahead of it")): v = [r.get(k, 0) for r in done]; d = 1 if k.endswith("_s") else 0; P(f"{n:<24}{num(mid(v), d):>9}{num(high(v), d):>9}{num(max(v), d):>9}")

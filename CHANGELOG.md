@@ -1,5 +1,24 @@
 # Changelog
 
+## 1.1.0 (29 December 2026)
+
+### New
+- **Installing with one line** in the Terminal: `curl -fsSL https://github.com/onylith/Onylith/releases/latest/download/install.sh | bash`. It installs the app and the command `onylith`, and updates them.
+- **The app downloads the model itself.** Press Download, and it gets Qwen4, Gemma or Ornith from Hugging Face, checks every file and starts. Pausing, closing the app and a lost connection do no harm: it goes on where it was. The app and `./onylith get` can finish each other's download.
+- **Gemma, Ornith and Mistral ready to use:** `./onylith get gemma`, `ornith` or `mistral`. No more converting. Mistral is still a trial.
+- **`./onylith doctor`** looks at your Mac, the engine, the models and the disk, and says what is wrong and what to do. With `--full` it reads every model file to the end, and compares the models of `./onylith get` with their list. It changes nothing and sends nothing.
+- **Less writing to the SSD.** Every turn of a chat is saved, so that it does not have to be read again. Now only what is new is written, instead of the whole chat. How much that saves depends on the use: about 80% per turn in a chat of 20,000 tokens, and about a third in a log of agent programs with many different chats (both calculated from the sizes). Answers and speed stay the same.
+- `./onylith logs` says how much was written to the SSD.
+- You can support the work: [buymeacoffee.com/onylith](https://buymeacoffee.com/onylith).
+
+### What was tested
+- Every automatic test with Qwen4, Gemma and Ornith, on one iMac M4 with 16 GB. Text that comes back from the SSD is bit for bit the same as text that is read again (Qwen4).
+- Not tested: Mistral and MiniCPM5 with this version, other Macs, and a real power cut while a chat is being saved.
+
+### Good to know
+- Text that 1.0.0 had saved is read once more: the new version saves it in another way.
+- The app now connects to the internet, but only to Hugging Face (huggingface.co and its download servers under hf.co), and only when you press Download or Continue.
+
 ## 1.0.0 (28 December 2026)
 
 The first release.

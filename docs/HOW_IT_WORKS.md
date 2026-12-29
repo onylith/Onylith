@@ -32,6 +32,8 @@ Reading a long text takes time. Therefore the engine saves what it has read, on 
 
 With Qwen4 there are *restart points* too: places inside a text of more than about 2,000 tokens from which it can go on. A second question about the same document then only reads the end. On a text of 4,700 tokens that made the second question start after 1.3 instead of 11.9 seconds. With a long system prompt, or when only the first part of the texts is the same, it works from the third question on.
 
+Every turn of a chat is saved, but only what is new is written. The new file starts as a copy that macOS makes without copying: both files point to the same place on the SSD, and only the blocks that differ are written (this needs APFS, the normal file system of a Mac). With Qwen4 a turn then costs about 90 MB plus 21 KB for every new token, instead of the whole chat again. After a long new text, each restart point adds some 80 MB.
+
 What is saved holds the contents of your chats. [Where it is and how to delete it](MANUAL.md#what-is-stored-on-your-disk).
 
 ## Smaller numbers

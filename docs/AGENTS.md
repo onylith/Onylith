@@ -1,5 +1,7 @@
 # Onylith with Artex or another agent program
 
+**Installed with the one line?** Then type `onylith` instead of `./onylith`, in any folder. The folder of the package is `~/.onylith` (hidden; `cd ~/.onylith` brings you there), and the models are in the folder that the app uses, normally `~/Library/Application Support/Onylith/Models`.
+
 ## Artex on another computer
 
 `IP-OF-THE-MAC` is the address shown on the screen at the start.

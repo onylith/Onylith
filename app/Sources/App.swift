@@ -11,7 +11,7 @@ final class Boss: NSObject, NSApplicationDelegate {
         if let i = CommandLine.arguments.firstIndex(of: "--shots") { MainActor.assumeIsolated { Shots.start(CommandLine.arguments[i + 1]) } }
         #endif
     }
-    func applicationShouldTerminateAfterLastWindowClosed(_ a: NSApplication) -> Bool { MainActor.assumeIsolated { if Boss.desk.settings.server { Boss.desk.dropTemporary() }; return !Boss.desk.settings.server } }
+    func applicationShouldTerminateAfterLastWindowClosed(_ a: NSApplication) -> Bool { MainActor.assumeIsolated { let stays = Boss.desk.settings.server || Boss.desk.fetcher.active; if stays { Boss.desk.dropTemporary() }; return !stays } }
     func applicationShouldTerminate(_ s: NSApplication) -> NSApplication.TerminateReply { MainActor.assumeIsolated {
         guard Boss.desk.busy != nil else { return .terminateNow }
         let a = NSAlert(); a.messageText = "An answer is still being written"; a.informativeText = "If you quit now, only what is already there is kept."; a.addButton(withTitle: "Continue"); a.addButton(withTitle: "Quit \(Product.name)")

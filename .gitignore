@@ -6,5 +6,5 @@ bin/
 app/dist/
 models/own/*/
 convert-env/
-sources/
+/sources/
 release/

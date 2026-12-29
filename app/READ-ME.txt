@@ -1,12 +1,10 @@
-Onylith 1.0.0
+Onylith 1.1.0
 
 1. Drag Onylith to Applications.
 2. The first time, macOS blocks the app, because Apple has not checked it.
    Go to System Settings > Privacy & Security and choose "Open Anyway" at the bottom.
-3. You need a model. It is not included: a model is 5 to 32 GB in size.
-   You get one with the terminal package (onylith-engine-1.0.0-macos-arm64.zip).
-   The instructions are in Documentation/docs/MODELS.md.
-4. In Onylith, choose the folder with your models.
+3. Press Download in Onylith to get a model (31.8 GB, from huggingface.co).
+   Do you already have one? Then choose the folder it is in.
 
 Needed: a Mac with an M2 chip or newer, 16 GB of memory and macOS 26.
-The app works without internet. Your chats stay on your Mac.
+Once you have a model, the app works without internet. Your chats stay on your Mac.

@@ -23,6 +23,12 @@ body:
     attributes:
       label: "Message on the screen"
       description: "Copy the text, without private parts"
+  - type: textarea
+    id: doctor
+    attributes:
+      label: "Output of ./onylith doctor"
+      description: "Only for the terminal package. It names busy and crashing programs and your models. Read it first, and remove what you do not want to share."
+      render: text
   - type: dropdown
     id: part
     attributes:

@@ -15,7 +15,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/onylith/Onylith/releases/latest"><img src="https://img.shields.io/badge/download-1.0.0-0d6b66" alt="Download version 1.0.0"></a>
+  <a href="https://github.com/onylith/Onylith/releases/latest"><img src="https://img.shields.io/badge/download-1.1.0-0d6b66" alt="Download version 1.1.0"></a>
   <a href="#hardware"><img src="https://img.shields.io/badge/Mac-M2_or_newer-555" alt="For a Mac with an M2 chip or newer"></a>
   <a href="#hardware"><img src="https://img.shields.io/badge/macOS-26_or_newer-555" alt="macOS 26 or newer"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/licence-source--available-555" alt="Source-available licence"></a>
@@ -34,7 +34,7 @@
 | --- | --- |
 | Size on the disk | 31.8 GB, with its draft model |
 | Memory | 11.9 GB |
-| Get it | `./onylith get qwen4` (ready to use) |
+| Get it | `onylith get qwen4` (ready to use) |
 
 [Files on Hugging Face](https://huggingface.co/onylith/Qwen4-35B-A3B-Unbound-Onylith) · made from [Qwen4-35B-A3B-Unbound by nokeep](https://huggingface.co/nokeepai/Qwen4-35B-A3B-Unbound)
 
@@ -47,7 +47,9 @@
 | --- | --- |
 | Size on the disk | 14.8 GB |
 | Memory | 11.7 GB |
-| Get it | [convert it yourself](docs/MODELS.md#gemma-4-26b), about 53 GB to download |
+| Get it | `onylith get gemma` (ready to use) |
+
+[Files on Hugging Face](https://huggingface.co/onylith/Gemma-4-26B-A4B-Heretic-Onylith) · made from [gemma-4-26B-A4B-it-heretic by coder3101](https://huggingface.co/coder3101/gemma-4-26B-A4B-it-heretic)
 
 </details>
 
@@ -58,7 +60,9 @@
 | --- | --- |
 | Size on the disk | 5.8 GB |
 | Memory | 7.6 GB |
-| Get it | [convert it yourself](docs/MODELS.md#ornith-15-9b), about 21 GB to download |
+| Get it | `onylith get ornith` (ready to use) |
+
+[Files on Hugging Face](https://huggingface.co/onylith/Ornith-1.5-9B-Obliterated-Onylith) · made from [Ornith-1.5-9B-OBLITERATED by OBLITERATUS](https://huggingface.co/OBLITERATUS/Ornith-1.5-9B-OBLITERATED)
 
 Fits in memory completely, so it does not need the SSD while it works.
 
@@ -71,7 +75,7 @@ Fits in memory completely, so it does not need the SSD while it works.
 | --- | --- |
 | Get it | [convert it yourself](docs/MODELS.md#minicpm5-15b), about 30 GB to download |
 
-Weak at Dutch and math. Not tested on version 1.0.0.
+Weak at Dutch and math. Not tested on versions 1.0.0 and 1.1.0.
 
 </details>
 
@@ -82,9 +86,11 @@ Weak at Dutch and math. Not tested on version 1.0.0.
 | --- | --- |
 | Size on the disk | 55 GB |
 | Memory | 11.7 GB |
-| Get it | not possible with this version yet |
+| Get it | `onylith get mistral` (ready to use; not in the app) |
 
-The largest and the slowest. Only partly tested on version 1.0.0.
+[Files on Hugging Face](https://huggingface.co/onylith/Mistral-5-Nano-95B-A7B-Unbound-Onylith) · made from [Mistral-5-Nano-95B-A7B-Unbound by nokeep](https://huggingface.co/nokeepai/Mistral-5-Nano-95B-A7B-Unbound) · its [license](licences/Mistral-5-Ecosystem-Open-Weight.md) has conditions for companies
+
+The largest and the slowest. Only partly tested on version 1.0.0, and not on 1.1.0.
 
 </details>
 
@@ -92,11 +98,17 @@ The largest and the slowest. Only partly tested on version 1.0.0.
 
 ## Install
 
+Open the app Terminal, paste this line and press Return:
+
+```sh
+curl -fsSL https://github.com/onylith/Onylith/releases/latest/download/install.sh | bash
+```
+
+This installs the app and the command `onylith`. It asks for no password and checks every file. [What the script does](docs/INSTALL.md#one-line). Give the same line again to update.
+
 ### Desktop app
 
-**[Download Onylith for Mac →](https://github.com/onylith/Onylith/releases/latest)**
-
-Open `Onylith-1.0.0.dmg` and drag Onylith to Applications. The app cannot download models yet: get one first with the terminal package below, and then choose the folder `models/own` of that package in the app. The first time, macOS blocks the app, because Apple has not checked it. [This is how you open it](docs/INSTALL.md#the-app).
+Open Onylith from Applications and press Download to get Qwen4 (31.8 GB). Then start asking. Rather not use the Terminal? [Download the app](https://github.com/onylith/Onylith/releases/latest) as `Onylith-1.1.0.dmg` and [open it like this](docs/INSTALL.md#the-app).
 
 <p align="center">
   <picture>
@@ -106,22 +118,21 @@ Open `Onylith-1.0.0.dmg` and drag Onylith to Applications. The app cannot downlo
   <br><sub>An answer of Qwen4 35B on an iMac with 16 GB.</sub>
 </p>
 
-### Terminal package
+### Terminal
 
-Download and unpack `onylith-engine-1.0.0-macos-arm64.zip`. Open the app Terminal, type `cd` and a space, drag the unpacked folder into the window and press Return. Then type:
+Open a new Terminal window, and type:
 
 ```sh
-xattr -dr com.apple.quarantine .
-./onylith get qwen4
-./onylith
+onylith get qwen4
+onylith
 ```
 
-The first line removes the block of macOS for this folder; [check the download](docs/INSTALL.md#checking-the-download) first. The second downloads 31.8 GB; if it stops halfway, give it again and it goes on. The third starts the chat.
+The first line downloads 31.8 GB; if it stops halfway, give it again and it goes on. The second starts the chat. The app and the terminal use the same models. Did you unpack the zip file yourself? Then type `./onylith` in its folder instead of `onylith`.
 
 A server for other programs, with a dashboard in your browser:
 
 ```sh
-./onylith server qwen4 --dashboard
+onylith server qwen4 --dashboard
 ```
 
 <p align="center">
@@ -131,6 +142,8 @@ A server for other programs, with a dashboard in your browser:
   </picture>
   <br><sub>See how fast the model is and what it is waiting for.</sub>
 </p>
+
+Something not right? `onylith doctor` looks at your Mac, the engine, the models and the disk, and says what to do.
 
 [Check the download](docs/INSTALL.md#checking-the-download) · [Build from source](docs/INSTALL.md#building-from-source) · [Full install guide](docs/INSTALL.md)
 
@@ -163,7 +176,7 @@ Writing is the average over six kinds of text. It depends a lot on the text: Qwe
 
 The server speaks the language of OpenAI's chat API, so most programs that let you fill in your own address can use it: `http://127.0.0.1:8080/v1`. Tested with Artex.
 
-Start **`./onylith server qwen4 --agents`** for agent programs: longer chats and a log. [Connection guide](docs/AGENTS.md) · [API](docs/API.md) · [Prometheus](docs/stats/README.md)
+Start **`onylith server qwen4 --agents`** for agent programs: longer chats and a log. [Connection guide](docs/AGENTS.md) · [API](docs/API.md) · [Prometheus](docs/stats/README.md)
 
 One model and one answer at a time; further requests wait their turn. Text only, no images. The app can take the text out of a photo or scan, though.
 

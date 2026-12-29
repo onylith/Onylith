@@ -100,23 +100,34 @@ struct NoModels: View {
     @EnvironmentObject var desk: Desk
     var body: some View {
         ContentUnavailableView {
-            Label("No model found yet", systemImage: "shippingbox")
-        } description: { Text("\(Product.name) needs a model to answer. That is a folder of 5 to 32 GB that comes separately from the app.\n\nIf you already have such a folder, choose where it is. Or put it in the models folder and click Search again.") }
-        actions: { VStack(spacing: 10) { FolderButton(title: "Choose a folder…").buttonStyle(.borderedProminent).tint(Look.fill); Button("Open the models folder") { try? Place.make(desk.settings.folder); NSWorkspace.shared.open(desk.settings.folder) }; Button("Search again") { desk.refreshModels() } }.fixedSize() }
+            Label("\(Product.name) needs a model", systemImage: "shippingbox")
+        } description: { Text("A model is what answers your questions. It is large, so it comes separately from the app.") }
+        actions: { VStack(spacing: 14) { FirstOffer(fetcher: desk.fetcher); Text("This model is uncensored: it also answers where other assistants refuse. What you do with an answer is your responsibility.").font(.callout).foregroundStyle(Look.soft).frame(width: 480).fixedSize(horizontal: false, vertical: true); Text("Do you already have a model? Choose the folder it is in.").foregroundStyle(Look.soft).padding(.top, 6); HStack { FolderButton(fetcher: desk.fetcher, title: "Choose a folder…"); Button("Open the models folder") { try? Place.make(desk.settings.folder); NSWorkspace.shared.open(desk.settings.folder) }; Button("Search again") { desk.refreshModels() } }.buttonStyle(.bordered).fixedSize() }.fixedSize() }
+    }
+}
+/// One card in the empty window: the model to begin with, or the one that is on its way. The others are in Settings.
+struct FirstOffer: View {
+    @EnvironmentObject var desk: Desk
+    @ObservedObject var fetcher: Fetcher
+    var body: some View {
+        let all = desk.offers, o = all.first { $0 == fetcher.offer && fetcher.state != .idle } ?? all.first { Fetcher.begun($0, desk.settings.folder) > 0 } ?? all.first
+        if let o { FetchCard(fetcher: fetcher, offer: o).multilineTextAlignment(.leading).frame(width: 480) }
+        if all.count > 1 { SettingsLink { Text("Smaller models: Settings, then Models") }.buttonStyle(.link) }
     }
 }
 struct FolderButton: View {
     @EnvironmentObject var desk: Desk
+    @ObservedObject var fetcher: Fetcher      // not while a model is on its way into the present folder
     let title: String
     @State private var wrong: String?          // shown where the button is, also in a sheet or in Settings
     var body: some View {
         Button(title) {
             let p = NSOpenPanel(); p.canChooseDirectories = true; p.canChooseFiles = false; p.prompt = "Choose"; p.message = "Choose the folder that contains the models"
-            guard p.runModal() == .OK, let u = p.url else { return }
+            guard p.runModal() == .OK, let u = p.url, !fetcher.active else { return }
             let up = u.deletingLastPathComponent()          // someone may point at one model itself
             if !ModelInfo.find(in: u).isEmpty { desk.settings.modelFolder = u.path } else if ModelInfo.find(in: up).contains(where: { $0.folder.lastPathComponent == u.lastPathComponent }) { desk.settings.modelFolder = up.path; desk.settings.model = u.lastPathComponent }
             else { wrong = u.lastPathComponent }
-        }.alert("No model found", isPresented: Binding(get: { wrong != nil }, set: { if !$0 { wrong = nil } })) { Button("OK") {} } message: { Text("\"\(wrong ?? "")\" does not contain a model that \(Product.name) can use. Choose the folder that contains the folders of the models.") }
+        }.disabled(fetcher.active).alert("No model found", isPresented: Binding(get: { wrong != nil }, set: { if !$0 { wrong = nil } })) { Button("OK") {} } message: { Text("\"\(wrong ?? "")\" does not contain a model that \(Product.name) can use. Choose the folder that contains the folders of the models.") }
     }
 }
 
@@ -138,7 +149,7 @@ struct ChatView: View {
         .dropDestination(for: URL.self) { u, _ in let f = u.filter(\.isFileURL); desk.add(f, to: chat.id); return !f.isEmpty } isTargeted: { over = $0 }
     }
     @ViewBuilder private var trouble: some View {
-        if desk.models.isEmpty { bar("No model was found. You can read this chat, but not ask anything yet.") { FolderButton(title: "Choose a folder…") } }
+        if desk.models.isEmpty { bar("No model was found. You can read this chat, but not ask anything yet.") { FolderButton(fetcher: desk.fetcher, title: "Choose a folder…") } }
         else if desk.busy == nil, case .failed(let why) = engine.state, chat.messages.last?.end != .failed { bar(why) { Button("Try again") { desk.load() } } }
     }
     private func bar(_ t: String, @ViewBuilder _ b: () -> some View) -> some View { HStack(spacing: 12) { Notice(t, "exclamationmark.triangle", warn: true, bar: true).lineLimit(4); Spacer(minLength: 0); b() }.padding(12).background(Look.card, in: RoundedRectangle(cornerRadius: 10)).frame(maxWidth: Look.column).padding(.horizontal, 28).padding(.bottom, 4) }
@@ -322,12 +333,12 @@ struct Start: View {
 struct Welcome: View {
     @EnvironmentObject var desk: Desk
     @Environment(\.dismiss) var dismiss
-    static let points = [("lock.shield", "Everything stays here", "Your questions, documents and answers do not leave this Mac. You need no account and no internet."), ("doc.text", "Work with your own documents", "Drag a PDF, Word file or photo of a letter into the window and ask questions about it."), ("exclamationmark.bubble", "Keep thinking for yourself", "A language model can be wrong and still sound certain. Check figures, names and advice.")]
+    static let points = [("lock.shield", "Everything stays here", "Your questions, documents and answers do not leave this Mac. You need no account, and only need the internet to download a model."), ("doc.text", "Work with your own documents", "Drag a PDF, Word file or photo of a letter into the window and ask questions about it."), ("exclamationmark.bubble", "Keep thinking for yourself", "A language model can be wrong and still sound certain. Check figures, names and advice.")]
     var body: some View {
         VStack(alignment: .leading, spacing: 22) {
             HStack(spacing: 14) { Image(nsImage: NSApp.applicationIconImage).resizable().frame(width: 60, height: 60).accessibilityHidden(true); VStack(alignment: .leading, spacing: 2) { Text("Welcome to \(Product.name)").font(.title.bold()); Text("Your own assistant, on your own Mac").foregroundStyle(Look.soft) } }
             ForEach(Self.points, id: \.0) { p in HStack(alignment: .top, spacing: 14) { Image(systemName: p.0).font(.title2).foregroundStyle(Look.accent).frame(width: 32).accessibilityHidden(true); VStack(alignment: .leading, spacing: 3) { Text(p.1).font(.headline); Text(p.2).foregroundStyle(Look.soft).fixedSize(horizontal: false, vertical: true) } } }
-            if desk.models.isEmpty { HStack { Notice("No model has been found yet. That is a folder of 5 to 32 GB that comes separately from the app.", "shippingbox"); Spacer(); FolderButton(title: "Choose…") } }
+            if desk.models.isEmpty { Notice("The next screen helps you to get a model: the part that answers your questions.", "shippingbox") }
             else { Picker("Start with", selection: $desk.settings.model) { ForEach(desk.models) { Text("\($0.name): \($0.summary)").tag($0.id) } } }
             HStack { Spacer(); Button("Get started") { desk.settings.welcomed = true; dismiss(); if desk.chats.isEmpty { desk.new() }; desk.load() }.buttonStyle(.borderedProminent).tint(Look.fill).controlSize(.large).keyboardShortcut(.defaultAction) }
         }.padding(30).frame(width: 540).onAppear { if desk.settings.model.isEmpty, let m = desk.models.first { desk.settings.model = m.id } }
