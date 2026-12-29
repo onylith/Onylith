@@ -11,7 +11,7 @@
 <p align="center">
   <a href="#models">Models</a> · <a href="#install"><b>Install</b></a> ·
   <a href="#hardware">Hardware</a> · <a href="#speed">Speed</a> ·
-  <a href="#tools">Tools</a> · <a href="#help">Help</a> · <a href="#licence">Licence</a>
+  <a href="#tools">Tools</a> · <a href="#help">Help</a> · <a href="#support">Support</a> · <a href="#licence">Licence</a>
 </p>
 
 <p align="center">
@@ -170,6 +170,10 @@ One model and one answer at a time; further requests wait their turn. Text only,
 ## Help
 
 [Manual](docs/MANUAL.md) · [Troubleshooting](docs/MANUAL.md#troubleshooting) · [Report a problem](https://github.com/onylith/Onylith/issues/new/choose) · [How it works](docs/HOW_IT_WORKS.md) · [Benchmarks](docs/BENCHMARKS.md) · [What is new](CHANGELOG.md) · [Contribute](https://github.com/onylith/Onylith/blob/main/.github/CONTRIBUTING.md) · [Security](https://github.com/onylith/Onylith/blob/main/.github/SECURITY.md)
+
+## Support
+
+Onylith is made by one person, on one iMac with 16 GB. If it is useful to you, you can [buy me a coffee](https://buymeacoffee.com/onylith). It pays for further development, and for the Macs needed to build and test the next big goal: several Macs that run one model together. That is a goal, not a promise. Onylith stays free to use, with or without a coffee.
 
 ## Licence
 
