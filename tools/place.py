@@ -1,4 +1,4 @@
-# Onylith (c) 2026. Source-available, NOT open source: no copying into other work, no AI training. See LICENSE; parts of others: THIRD_PARTY.md
+# Onylith (c) 2026. Source-available, not open source: PolyForm Noncommercial 1.0.0, or PolyForm Internal Use 1.0.0. See LICENSE; parts of others: THIRD_PARTY.md
 """Where the models are. In an unpacked package or the source: models/own. Installed with install.sh: the folder that the app uses, so that nobody has to fetch a model twice."""
 import json, pathlib
 R = pathlib.Path(__file__).resolve().parent.parent; HERE = R / "models/own"; INSTALLED = (R / ".installed").exists()

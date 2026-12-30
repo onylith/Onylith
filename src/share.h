@@ -1,4 +1,4 @@
-// Onylith (c) 2026. Source-available, NOT open source: no copying into other work, no AI training. See LICENSE; parts of others: THIRD_PARTY.md
+// Onylith (c) 2026. Source-available, not open source: PolyForm Noncommercial 1.0.0, or PolyForm Internal Use 1.0.0. See LICENSE; parts of others: THIRD_PARTY.md
 // The CPU's part of the large matrix products while a prompt is read. The GPU computes the first output columns of a product, the CPU the rest: 4-bit or 8-bit weights are unpacked block by block and
 // multiplied with Accelerate's sgemm. Giving the CPU such a share is mlx-dspark's idea (MIT, Copyright (c) 2026 erahim3); the code is our own.
 #pragma once

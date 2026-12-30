@@ -1,4 +1,4 @@
-# Onylith (c) 2026. Source-available, NOT open source: no copying into other work, no AI training. See LICENSE; parts of others: THIRD_PARTY.md
+# Onylith (c) 2026. Source-available, not open source: PolyForm Noncommercial 1.0.0, or PolyForm Internal Use 1.0.0. See LICENSE; parts of others: THIRD_PARTY.md
 """./onylith doctor with folders that are broken on purpose, and with what other Macs would say. Needs no model."""
 import hashlib, json, os, pathlib, shutil, socket, subprocess, sys, tempfile
 R = pathlib.Path(__file__).resolve().parent.parent; sys.path.insert(0, str(R / "tools")); import doctor as D
@@ -35,8 +35,10 @@ make(); (d / "ahead.bin").write_bytes(b"a"); m = json.loads((T / "tools/models.j
 u = own / "other-model"; u.mkdir(); (u / "index.json").write_text('{"size": 3, "layers": 2, "experts": 2, "stride": 5}'); (u / "fixed.bin").write_bytes(b"abc"); (u / "experts.bin").write_bytes(b"x" * 20); (own / "other-draft").mkdir(); (own / "other-draft/index.json").write_text("{}"); r = D.model(u, own, True); ok("a model without a list: read, and says so", level(r, "good", "no list"), r); (u / "experts.bin").write_bytes(b"x" * 19); ok("  and too short is seen", level(D.model(u, own), "wrong", "experts.bin is not whole")); shutil.rmtree(u); shutil.rmtree(own / "other-draft")
 make(); shutil.rmtree(own / "big-flash"); ok("without its draft model", level(D.model(d, own), "note", "draft model"), D.model(d, own)); make(); (d / "experts.bin").write_bytes(b"e" * 6000); ok("converted by the user", level(D.model(d, own), "note", "not the version") and level(D.model(d, own, True), "note", "not the version"), D.model(d, own, True))
 (own / ".get-big/x").mkdir(parents=True); (own / ".get-big/x/a.part").write_bytes(b"1" * 2000000); ok("half a download", level(D.unfinished(own), "note", "2.0 MB"), D.unfinished(own)); ok("too small to measure the disk with", D.speed(own) is None)
-with open(own / "big-unbound/experts.bin", "wb") as o: o.truncate(500_000_000)
+with open(own / "big-unbound/experts.bin", "wb") as o: __import__("fcntl").fcntl(o, 48, 1); [o.write(os.urandom(1 << 20) * 10) for _ in range(48)]; o.flush(); os.fsync(o.fileno())      # really on the disk, past the memory of macOS
 ok("the disk is measured", D.speed(own)[0] in ("good", "note") and "GB per second" in D.speed(own)[1], D.speed(own))
+then = D.time; clock = iter([0, 0.001] * 9); D.time = type("T", (), {"time": staticmethod(lambda: next(clock))}); r = D.speed(own); D.time = then; ok("faster than any disk: that was the memory", level(r, "good", "not measured"), r)
+order = []; old = D.speed, D.model; D.speed = lambda *a: order.append("speed") or ("good", "x", ""); D.model = lambda *a: order.append("model") or ("good", "x", ""); D.run(True, own=own, show=lambda x, **k: None); D.speed, D.model = old; ok("the disk is measured before everything is read", order[0] == "speed" and "model" in order, order)
 for free, want in ((1e9, "note"), (5e9, "note"), (5e10, "good")): D.shutil.disk_usage = lambda p: type("U", (), {"free": free}); ok(f"{free / 1e9:.0f} GB free", D.room(own)[0] == want, D.room(own))
 D.shutil.disk_usage = lambda p: type("U", (), {"free": 2e10}); (T / "none").mkdir(); ok("no model and too little room for one", level(D.room(T / "none"), "note", "17.0 GB"), D.room(T / "none")); back(); s = socket.socket(); s.bind(("127.0.0.1", 0)); s.listen(); n = s.getsockname()[1]; ok("a port in use, and by whom", level(D.port(n), "note", str(n), "ython"), D.port(n)); s.close(); ok("a free port", D.port(n)[0] == "good")
 # the whole command

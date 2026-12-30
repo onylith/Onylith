@@ -1,4 +1,4 @@
-// Onylith (c) 2026. Source-available, NOT open source: no copying into other work, no AI training. See LICENSE; parts of others: THIRD_PARTY.md
+// Onylith (c) 2026. Source-available, not open source: PolyForm Noncommercial 1.0.0, or PolyForm Internal Use 1.0.0. See LICENSE; parts of others: THIRD_PARTY.md
 // The button that fetches a model, how far it is, and what to do when it stops. In the empty window, in the welcome sheet and in Settings.
 import AppKit
 import SwiftUI

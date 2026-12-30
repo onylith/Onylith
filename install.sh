@@ -1,5 +1,5 @@
 #!/bin/bash
-# Onylith (c) 2026. Source-available, NOT open source: no copying into other work, no AI training. See LICENSE; parts of others: THIRD_PARTY.md
+# Onylith (c) 2026. Source-available, not open source: PolyForm Noncommercial 1.0.0, or PolyForm Internal Use 1.0.0. See LICENSE; parts of others: THIRD_PARTY.md
 # Installs Onylith, or brings it up to date:
 #   curl -fsSL https://github.com/onylith/Onylith/releases/latest/download/install.sh | bash
 # Options go after `bash -s --`:  --no-app (only the command), --app-only, --uninstall
@@ -10,9 +10,9 @@
 # It asks for no password, sends nothing, and never deletes models, chats or settings.
 set -euo pipefail
 
-VERSION=1.1.0
-ZIP_SHA=1820f1b5876b6164acf7374c674dced33537ecc7efb219689fa5f724baa74024
-DMG_SHA=f50104847ba8c3160976cd517aed68d3448364e0f4da15ecb3aea80fa77dbd54
+VERSION=1.2.0
+ZIP_SHA=3b4830ee3e459b65b1016fed378f89a9cd2d760976be06de4d61002d63716946
+DMG_SHA=7d17c5314451ddd4164531e316e8d04bc6f574f2f50d3d525eba58a4c3592e83
 
 FROM=${ONYLITH_RELEASES:-https://github.com/onylith/Onylith/releases/download}      # another place with the same files, for the tests
 DIR=$HOME/.onylith; BIN=$HOME/.local/bin; DATA="$HOME/Library/Application Support/Onylith"; LIST=$DIR/.installed      # LIST: what this script put in DIR, one name on a line; only that is ever replaced or removed

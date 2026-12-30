@@ -1,4 +1,4 @@
-// Onylith (c) 2026. Source-available, NOT open source: no copying into other work, no AI training. See LICENSE; parts of others: THIRD_PARTY.md
+// Onylith (c) 2026. Source-available, not open source: PolyForm Noncommercial 1.0.0, or PolyForm Internal Use 1.0.0. See LICENSE; parts of others: THIRD_PARTY.md
 // Part of class Model (model.h includes this inside it): Mistral 5 Nano (NemoChonk), 95B with 512 experts of 7B active. Kernels: nemo.metal.
 // A block is a mixer (M: gated delta product with a state per head; *: attention) and then nothing, a dense part (-) or experts next to a shared expert (E). Three streams run past all blocks.
 // The router and the experts read the streams from BEFORE the mixer of their block. So the choice is known at once, and the SSD reads while the GPU does the mixer and the shared expert.

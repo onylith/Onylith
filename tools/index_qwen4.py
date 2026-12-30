@@ -1,4 +1,4 @@
-# Onylith (c) 2026. Source-available, NOT open source: no copying into other work, no AI training. See LICENSE; parts of others: THIRD_PARTY.md
+# Onylith (c) 2026. Source-available, not open source: PolyForm Noncommercial 1.0.0, or PolyForm Internal Use 1.0.0. See LICENSE; parts of others: THIRD_PARTY.md
 """Writes index.json (what the engine reads) from parts.json (what convert_qwen4.py wrote): the sizes come from the model's own config.  index_qwen4.py MODEL_DIR [--check]
 --check: compare with the index.json that is there, write nothing."""
 import json, os, sys

@@ -1,4 +1,4 @@
-// Onylith (c) 2026. Source-available, NOT open source: no copying into other work, no AI training. See LICENSE; parts of others: THIRD_PARTY.md
+// Onylith (c) 2026. Source-available, not open source: PolyForm Noncommercial 1.0.0, or PolyForm Internal Use 1.0.0. See LICENSE; parts of others: THIRD_PARTY.md
 // Draws the app icon: a speech bubble shaped like a house, with a keyhole. Usage: icon OUT.iconset
 import AppKit
 func draw(_ px: Int) -> Data {

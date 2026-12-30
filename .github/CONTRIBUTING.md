@@ -8,7 +8,9 @@ Use the form for problems. Leave out everything private: chats, the log, the API
 
 ## Proposing a change
 
-Onylith is source-available, not open source. You may change the code to prepare a proposal, and keep your version in a fork on GitHub for as long as the proposal needs it. With a proposal you allow the author to use it as part of Onylith: see section 6 of the [licence](../LICENSE).
+Onylith is source-available, not open source. You may change it and share your version for anything that is not commercial: see the [licence](../LICENSE).
+
+**With a proposal** you confirm that you may make it, and you allow the author to use, change and pass it on as part of Onylith, for no payment and under any terms.
 
 1. For anything larger than a small repair, open an issue first. That saves you work if it does not fit.
 2. Keep to one subject per proposal.

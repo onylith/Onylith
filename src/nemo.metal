@@ -1,4 +1,4 @@
-// Onylith (c) 2026. Source-available, NOT open source: no copying into other work, no AI training. See LICENSE; parts of others: THIRD_PARTY.md
+// Onylith (c) 2026. Source-available, not open source: PolyForm Noncommercial 1.0.0, or PolyForm Internal Use 1.0.0. See LICENSE; parts of others: THIRD_PARTY.md
 // Kernels for Mistral 5 Nano (NemoChonk 95B-A7B). Put behind kernels.metal by the engine, only for this model.
 // The mathematics was read in Apple's mlx-lm (pull request 2203) and llama.cpp (src/models/nemochonk.cpp), both MIT, and checked against tools/ref_mistral5.py; the code is our own.
 // Three parallel states ("streams") per token: H[row][3][D]. Every step reads a weighted sum of them and writes its result back into all three.

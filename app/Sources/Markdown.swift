@@ -1,4 +1,4 @@
-// Onylith (c) 2026. Source-available, NOT open source: no copying into other work, no AI training. See LICENSE; parts of others: THIRD_PARTY.md
+// Onylith (c) 2026. Source-available, not open source: PolyForm Noncommercial 1.0.0, or PolyForm Internal Use 1.0.0. See LICENSE; parts of others: THIRD_PARTY.md
 // Shows the answers: headings, lists, tables, quotes and code. Own small parser; bold, links and the like go through Apple's.
 import AppKit
 import SwiftUI
@@ -103,13 +103,25 @@ private struct BlockView: View, Equatable {
     }
 }
 
-private struct CodeView: View {
+private struct WritingKey: EnvironmentKey { static let defaultValue = false }
+extension EnvironmentValues { var writing: Bool { get { self[WritingKey.self] } set { self[WritingKey.self] = newValue } } }      // is this answer still being written?
+
+struct CodeView: View {
     let language: String, code: String, size: CGFloat
+    @Environment(\.writing) var writing
+    /// Pieces of 40 lines. While an answer is written only the last piece changes, so only that one is measured and drawn again; a long program in one text costs more with every word.
+    static func pieces(_ code: String, lines: Int = 40) -> [String] {
+        var r: [String] = [], from = code.startIndex, n = 0; for i in code.indices where code[i] == "\n" { n += 1; if n == lines { r.append(String(code[from..<i])); from = code.index(after: i); n = 0 } }
+        r.append(String(code[from...])); return r
+    }
+    private func text(_ s: String) -> some View { Text(s).font(.system(size: size - 1.5, design: .monospaced)).lineSpacing(3).textSelection(.enabled) }
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack { Text(language.isEmpty ? "code" : language).font(.callout).foregroundStyle(Look.soft); Spacer(); CopyButton(text: code, what: "code") }.padding(.horizontal, 12).padding(.vertical, 6)
             Divider()
-            ScrollView(.horizontal) { Text(code).font(.system(size: size - 1.5, design: .monospaced)).lineSpacing(3).textSelection(.enabled).padding(12) }
+            ScrollView(.horizontal) {
+                if writing { VStack(alignment: .leading, spacing: 3) { ForEach(Array(Self.pieces(code).enumerated()), id: \.offset) { _, s in text(s) } }.padding(12) } else { text(code).padding(12) }      // finished: one text, so that all of it can be selected at once
+            }
         }.background(Look.card, in: RoundedRectangle(cornerRadius: 10)).overlay { RoundedRectangle(cornerRadius: 10).strokeBorder(Look.line) }
     }
 }

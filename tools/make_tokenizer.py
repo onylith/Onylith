@@ -1,4 +1,4 @@
-# Onylith (c) 2026. Source-available, NOT open source: no copying into other work, no AI training. See LICENSE; parts of others: THIRD_PARTY.md
+# Onylith (c) 2026. Source-available, not open source: PolyForm Noncommercial 1.0.0, or PolyForm Internal Use 1.0.0. See LICENSE; parts of others: THIRD_PARTY.md
 """Turns Google's tokenizer.json into one small binary file the engine can load quickly.  make_tokenizer.py TOKENIZER.json OUT.bin
 Layout (u32 little endian): magic, tokens, merges, specials | tokens+1 offsets | merges x (left, right, new) in rank order | special ids | the token texts."""
 import json, struct, sys

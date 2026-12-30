@@ -1,5 +1,5 @@
 #!/bin/bash
-# Onylith (c) 2026. Source-available, NOT open source: no copying into other work, no AI training. See LICENSE; parts of others: THIRD_PARTY.md
+# Onylith (c) 2026. Source-available, not open source: PolyForm Noncommercial 1.0.0, or PolyForm Internal Use 1.0.0. See LICENSE; parts of others: THIRD_PARTY.md
 # The statistics page in Chrome without a window, on its made-up figures: every state says what it should, the model's name stays text, and no script error. Pictures in .cache/stats-t/page.  Needs Google Chrome.
 cd "$(dirname "$0")/.."; C="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"; O=$PWD/.cache/stats-t/page; rm -rf $O; mkdir -p $O; [ -x "$C" ] || { echo "no Chrome: skipped"; exit 0; }
 one() { local k=$1 l=${LANG_:-en}; shift; "$C" --headless=new --disable-gpu --no-first-run --user-data-dir=$O/profile-$k-$RANDOM --hide-scrollbars --virtual-time-budget=9000 --enable-logging=stderr --v=0 "$@" "file://$PWD/src/stats.html?lang=$l#demo=${k%%-*}" 2> $O/$k.log; }

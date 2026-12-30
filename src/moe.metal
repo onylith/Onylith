@@ -1,4 +1,4 @@
-// Onylith (c) 2026. Source-available, NOT open source: no copying into other work, no AI training. See LICENSE; parts of others: THIRD_PARTY.md
+// Onylith (c) 2026. Source-available, not open source: PolyForm Noncommercial 1.0.0, or PolyForm Internal Use 1.0.0. See LICENSE; parts of others: THIRD_PARTY.md
 // Kernels for a mixture-of-experts model that fits in memory (MiniCPM5 15B-A2.5B). Put behind kernels.metal by the engine, only for such a model.
 // The mathematics was checked against transformers' minicpm5_moe (Apache-2.0); the code is our own. The GPU chooses the experts and writes its own work list: with every expert in memory it never has to wait for the CPU.
 constant uint TOP = ARCH_TOP, HD = 128;

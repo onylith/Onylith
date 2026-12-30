@@ -1,4 +1,4 @@
-# Onylith (c) 2026. Source-available, NOT open source: no copying into other work, no AI training. See LICENSE; parts of others: THIRD_PARTY.md
+# Onylith (c) 2026. Source-available, not open source: PolyForm Noncommercial 1.0.0, or PolyForm Internal Use 1.0.0. See LICENSE; parts of others: THIRD_PARTY.md
 """Turns a byte-level tokenizer.json (Qwen family, MiniCPM5) into our binary form.  make_tokenizer_bytes.py TOKENIZER.json OUT.bin
 Layout (u32 little endian): magic TOK2, tokens, merges, added tokens, ranges, joined characters | tokens+1 offsets | merges x (left, right, new) | added ids | added: hidden or not | ranges x (first character, class + 256 * joining order) | joined x (character, first part, second part + 2^31 when the parts join back) | texts as raw bytes.
 The magic says how text is cut and joined: TOK2 composed first (NFC); TOK3 not composed, words that are a token taken whole; TOK4 not composed, digits in threes, a mark is no letter, control tokens may start with something else than <.

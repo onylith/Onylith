@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Onylith (c) 2026. Source-available, NOT open source: no copying into other work, no AI training. See LICENSE; parts of others: THIRD_PARTY.md
+# Onylith (c) 2026. Source-available, not open source: PolyForm Noncommercial 1.0.0, or PolyForm Internal Use 1.0.0. See LICENSE; parts of others: THIRD_PARTY.md
 """Terminal front of the engine: start menu, chat with live figures, server with live figures and a short speed test.
 Standard library only. It never touches the calculation core: everything goes through the engine's own local server. Texts on the screen are for the user.
 The idea of a launcher with a monitor next to the server is Strata's (MIT, github.com/Niko1221/Strata); this code is our own."""
@@ -24,13 +24,15 @@ def pick(name=None):
     while True:
         a = input("Number: ").strip()
         if a.isdigit() and 1 <= int(a) <= len(m): return m[int(a) - 1]
+def context(d): return (200000 if os.environ.get("ENGINE_WHOLE") == "0" else 500000) if d.name.startswith("qwen4") else 16384      # tokens in one conversation. Qwen4 reads only the parts of a long text that matter for each word; short ones lose little speed by it. All of it in 16 bits: 500,000 does not fit
 class Server:
-    def __init__(self, d, port=0, ctx=16384, store=True, stats=False, env=None):
+    def __init__(self, d, port=0, ctx=0, store=True, stats=False, env=None):
+        ctx = ctx or context(d)
         if not port:
             with socket.socket() as s: s.bind(("127.0.0.1", 0)); port = s.getsockname()[1]
         RUN.mkdir(parents=True, exist_ok=True); self.d, self.port, self.log = d, port, RUN / f"server-{port}.log"; t0 = time.time(); mark = secrets.token_hex(8)      # mark: how we know that the engine on this port is ours
         if not (R / "bin/engine").exists(): sys.exit("The engine is not there. Give the install line again." if place.INSTALLED else "The engine has not been built yet. First do: ./build.sh")
-        cmd = [str(R / "bin/engine"), "serve", "--model", str(d), "--port", str(port), "--ctx", str(ctx), "--parent", str(os.getpid())] + (["--store", str(R / ".cache/prompts" / d.name), "--store-gb", "3"] if store else ["--store-gb", "0"]) + (["--stats", "on"] if stats else [])
+        cmd = [str(R / "bin/engine"), "serve", "--model", str(d), "--port", str(port), "--ctx", str(ctx), "--parent", str(os.getpid())] + (["--store", str(R / ".cache/prompts" / d.name), "--store-gb", "8" if ctx > 65536 else "3"] if store else ["--store-gb", "0"]) + (["--stats", "on"] if stats else [])
         self.p = subprocess.Popen(cmd, stdout=open(self.log, "wb"), stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL, cwd=R, start_new_session=True, env={**os.environ, **(env or {}), "ENGINE_INSTANCE": mark})
         try:
             while True:
@@ -98,7 +100,7 @@ def serve(name=None, port=8080, stats=False, agents=False, net=False, book=True)
     d = pick(name); print("Loading..."); extra = {"ENGINE_HOSTS": os.environ.get("ENGINE_HOSTS", "host.docker.internal")}
     if book: extra["ENGINE_LOG"] = str(LOGS)
     if net: extra.update(ENGINE_LISTEN="0.0.0.0", ENGINE_KEY=secret())
-    s = Server(d, port, stats=stats, **({"ctx": AGENTS, "env": extra} if agents or net else {})); seen, peak, old, tick, count, at, tail, held = [], 0, None, 0, 0, 0, "", False
+    most = max(AGENTS, context(d)); s = Server(d, port, stats=stats, **({"ctx": most, "env": extra} if agents or net else {})); seen, peak, old, tick, count, at, tail, held = [], 0, None, 0, 0, 0, "", False
     try:
         tt = sys.stdin.isatty(); old = termios.tcgetattr(0) if tt else None
         if tt: tty.setcbreak(0)
@@ -107,7 +109,7 @@ def serve(name=None, port=8080, stats=False, agents=False, net=False, book=True)
             log = tail + new.decode(errors="replace"); cut = log.rfind("\n") + 1; log, tail = log[:cut], log[cut:]; held = log.rfind("the logbook waits") > log.rfind("the logbook goes on") if "the logbook waits" in log or "the logbook goes on" in log else held
             fresh = re.findall(r"read (\d+) \((\d+) kept, (\d+) from SSD\) in ([\d.]+) s, wrote (\d+) in ([\d.]+) s = ([\d.]+) t/s.*?drafts (\d+)/(\d+)", log); count += len(fresh); seen = (seen + fresh)[-12:]
             if tick % 5 == 0: mem = s.memory(); peak = max(peak, mem); sw = re.search(r"used = ([\d.,]+)M", sh("sysctl", "-n", "vm.swapusage")); cpu = sh("ps", "-o", "pcpu=", "-p", str(s.p.pid)).strip()
-            v = [f"{B}Onylith{X}   {ABOUT.get(d.name, d.name)}", *([s.slow] if s.slow else []), f"Address for other programs:     {G}http://127.0.0.1:{port}/v1{X}   {D}(on this Mac){X}", *([f"Dashboard in your browser:      {G}http://127.0.0.1:{port}/stats{X}   {D}(for Prometheus: /metrics){X}"] if stats else []), *([f"From other computers:           {G}http://{address()}:{port}/v1{X}", f"API key (required):             {G}{secret() if sys.stdout.isatty() else '-'}{X}   {D}(stored in {place.short(f)}){X}"] if net else []), *([f"From Docker or Colima:          {G}http://host.docker.internal:{port}/v1{X}", f"Set in the agent program:       context {(AGENTS - 4096) // 1000} (thousand tokens), at most 4096 tokens per answer, 1 worker. Requests wait their turn.", f"Log: {LOGS if book else 'off'}{'  WAITING: disk almost full or not writable' if held else ''}   {D}(summary: ./onylith logs){X}"] if agents or net else []), "", f"Memory     {num(mem)} GB (highest {num(peak)})     Swap of the Mac {sw[1].replace(',', '.') if sw else '?'} MB     Processor {cpu.replace(',', '.')}%", f"Requests   {count}", "", f"{B}{'newly read':>14} {'remembered':>10} {'read time':>9} {'written':>11} {'per second':>12} {'guessed right':>13}{X}"]
+            v = [f"{B}Onylith{X}   {ABOUT.get(d.name, d.name)}", *([s.slow] if s.slow else []), f"Address for other programs:     {G}http://127.0.0.1:{port}/v1{X}   {D}(on this Mac){X}", *([f"Dashboard in your browser:      {G}http://127.0.0.1:{port}/stats{X}   {D}(for Prometheus: /metrics){X}"] if stats else []), *([f"From other computers:           {G}http://{address()}:{port}/v1{X}", f"API key (required):             {G}{secret() if sys.stdout.isatty() else '-'}{X}   {D}(stored in {place.short(f)}){X}"] if net else []), *([f"From Docker or Colima:          {G}http://host.docker.internal:{port}/v1{X}", f"Set in the agent program:       context {(most - 4096) // 1000} (thousand tokens), at most 4096 tokens per answer, 1 worker. Requests wait their turn.", f"Log: {LOGS if book else 'off'}{'  WAITING: disk almost full or not writable' if held else ''}   {D}(summary: ./onylith logs){X}"] if agents or net else []), "", f"Memory     {num(mem)} GB (highest {num(peak)})     Swap of the Mac {sw[1].replace(',', '.') if sw else '?'} MB     Processor {cpu.replace(',', '.')}%", f"Requests   {count}", "", f"{B}{'newly read':>14} {'remembered':>10} {'read time':>9} {'written':>11} {'per second':>12} {'guessed right':>13}{X}"]
             for a, k, disk, t, n, _, tps, ok, of in seen[-12:]: v.append(f"{int(a) - int(k):>14} {k:>10} {t + ' s':>9} {n:>11} {tps:>12} {(f'{100 * int(ok) // int(of)}%' if int(of) else '-'):>13}")
             print("\033[H\033[2J" * bool(D) + "\n".join(v) + f"\n\n{D}q = stop{X}", flush=True); tick += 1
             if tt and select.select([0], [], [], 1)[0]:
@@ -136,7 +138,7 @@ HELP = f"""{B}./onylith{X}                    choose a model and talk to it
 {B}./onylith chat gemma{X}         talk to a model right away
 {B}./onylith server qwen4{X}       server for other programs, with live figures (port 8080)
 {B}./onylith server qwen4 --dashboard{X}   the same, with a dashboard in your browser and figures for Prometheus
-{B}./onylith server qwen4 --agents{X}      for agent programs such as Artex: longer chats (40,960 tokens), reachable from a container
+{B}./onylith server qwen4 --agents{X}      for agent programs such as Artex: longer chats (Qwen4 500,000 tokens, the others 40,960), reachable from a container
 {B}./onylith server qwen4 --network{X}     the same, but also for other computers on your network, with an API key
 {B}./onylith logs{X}               what agent programs did, where the time went and what went wrong (--days 1, --show NUMBER; to turn it off: --no-log with the server)
 {B}./onylith doctor{X}             is everything in order? Says what is wrong and what to do about it (--full: also reads every model file)
@@ -147,12 +149,22 @@ class Named:      # started as the installed command `onylith`: then that is als
     def __init__(self, f): self.f = f
     def write(self, s): return self.f.write(s.replace("./onylith", self.me))
     def __getattr__(self, n): return getattr(self.f, n)
+def where(a):
+    """Model and port of `server`: [MODEL] [PORT], also written as --port PORT."""
+    a, port, use = list(a), None, "Use: ./onylith server [MODEL] [PORT] [--dashboard] [--agents] [--network] [--no-log]\nFor example: ./onylith server qwen4 8081"
+    for i, x in enumerate(a):
+        if x == "--port" or x.startswith("--port="): port = x[7:] if "=" in x else (a[i + 1:i + 2] or [""])[0]; del a[i:i + (1 if "=" in x else 2)]; break
+    if [x for x in a if x.startswith("-")]: sys.exit(f"I do not know the option {[x for x in a if x.startswith('-')][0]}. {use}")
+    if port is None and a and a[-1].isdecimal() and (len(a) > 1 or int(a[-1]) > 1023): port = a.pop()      # `server 26` is Gemma 4 26B
+    if len(a) > 1: sys.exit(f"I do not understand '{a[1]}'. {use}")
+    if port is not None and not (port.isascii() and port.isdecimal() and 0 < int(port) < 65536): sys.exit(f"The port must be a number from 1 to 65535. {use}")
+    return a[0] if a else None, int(port or 8080)
 if __name__ == "__main__":
     if place.INSTALLED: Named.me = "onylith" if pathlib.Path(sys.argv[0]).is_symlink() else sys.argv[0]; sys.stdout, sys.stderr = Named(sys.stdout), Named(sys.stderr)
     a = sys.argv[1:]; board, many, net, book = "--dashboard" in a, "--agents" in a, "--network" in a, "--no-log" not in a; a = [x for x in a if x not in ("--dashboard", "--agents", "--network", "--no-log")]; [signal.signal(x, lambda *_: sys.exit(1)) for x in (signal.SIGTERM, signal.SIGHUP)]; c = a[0] if a else "chat"
     try:
         if c == "chat": chat(*a[1:2])
-        elif c == "server": serve(a[1] if len(a) > 1 else None, int(a[2]) if len(a) > 2 else 8080, board, many, net, book)
+        elif c == "server": serve(*where(a[1:]), board, many, net, book)
         elif c == "logs": sys.path.insert(0, str(R / "tools")); import logs; logs.main(a[1:], LOGS)
         elif c == "bench": bench(*a[1:2])
         elif c == "doctor": sys.path.insert(0, str(R / "tools")); import doctor; sys.exit(doctor.main(*a[1:]))

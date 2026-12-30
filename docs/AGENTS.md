@@ -8,7 +8,7 @@
 
 1. On the Mac with the engine, start: `./onylith server qwen4 --network`. The address and the API key are on the screen; the key is also in `.cache/llm/network-key`.
 2. On the other computer, in Artex's `.env`, add `IP-OF-THE-MAC:8080` to `ARTEX_LLM_PRIVATE_ENDPOINTS` (with a comma after what is already there) and restart with `docker compose up -d artex`.
-3. Make a profile in Artex: type OpenAI, address `http://IP-OF-THE-MAC:8080/v1`, model `qwen4-35b-a3b`, the key, context 36 (thousand tokens), at most 4096 tokens per answer, 1 worker.
+3. Make a profile in Artex: type OpenAI, address `http://IP-OF-THE-MAC:8080/v1`, model `qwen4-35b-a3b`, the key, context 36 (thousand tokens; with Qwen4 up to 495), at most 4096 tokens per answer, 1 worker.
 
 - The address of the Mac can change: reserve a fixed one in your router. The Mac has to stay awake.
 - Use `--network` only on a network you trust, and never open port 8080 in the router: the key and the chats travel over the network unencrypted.
@@ -16,7 +16,7 @@
 
 ## A program on this Mac
 
-Start: `./onylith server qwen4 --agents` (port 8080). Then there is room for chats of 40,960 tokens, and a program in a container may reach the engine under the name `host.docker.internal`. The engine still listens on this Mac only.
+Start: `./onylith server qwen4 --agents` (port 8080). Then there is room for chats of 40,960 tokens, with Qwen4 500,000, and a program in a container may reach the engine under the name `host.docker.internal`. The engine still listens on this Mac only.
 
 | Setting | Value |
 |---|---|
@@ -24,7 +24,7 @@ Start: `./onylith server qwen4 --agents` (port 8080). Then there is room for cha
 | Address, program on this Mac | `http://127.0.0.1:8080/v1` |
 | Address, program in Docker or Colima | `http://host.docker.internal:8080/v1` |
 | Key | any text will do; if you want a real key, start with `ENGINE_KEY=...` |
-| Context (thousand tokens) | 36 |
+| Context (thousand tokens) | 36; with Qwen4 up to 495, but every new long text has to be read once, at about 300 tokens per second |
 | Tokens per answer | at most 4096 |
 | Workers | 1; more workers are not faster, because the engine answers one request at a time |
 | Artex only, in `.env` | `ARTEX_LLM_PRIVATE_ENDPOINTS=host.docker.internal:8080` |

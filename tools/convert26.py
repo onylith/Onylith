@@ -1,4 +1,4 @@
-# Onylith (c) 2026. Source-available, NOT open source: no copying into other work, no AI training. See LICENSE; parts of others: THIRD_PARTY.md
+# Onylith (c) 2026. Source-available, not open source: PolyForm Noncommercial 1.0.0, or PolyForm Internal Use 1.0.0. See LICENSE; parts of others: THIRD_PARTY.md
 """Make our own weight file for Gemma 4 26B-A4B straight from Hugging Face, without storing the 51.6 GB original.
 
   convert26.py test                 one expert of three layers: are the weights really on a 4-bit grid?

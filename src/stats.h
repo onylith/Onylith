@@ -1,4 +1,4 @@
-// Onylith (c) 2026. Source-available, NOT open source: no copying into other work, no AI training. See LICENSE; parts of others: THIRD_PARTY.md
+// Onylith (c) 2026. Source-available, not open source: PolyForm Noncommercial 1.0.0, or PolyForm Internal Use 1.0.0. See LICENSE; parts of others: THIRD_PARTY.md
 // Live statistics (--stats on): what the thread that answers has counted, published for other threads without a lock, and written out for Prometheus and for the page.
 // Pure C++, no Metal, so that tests/test_stats.cpp can run it alone under ThreadSanitizer. Design: docs/stats/ARCHITECTURE.md. With --stats off no object of this file exists.
 #pragma once

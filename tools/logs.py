@@ -1,4 +1,4 @@
-# Onylith (c) 2026. Source-available, NOT open source: no copying into other work, no AI training. See LICENSE; parts of others: THIRD_PARTY.md
+# Onylith (c) 2026. Source-available, not open source: PolyForm Noncommercial 1.0.0, or PolyForm Internal Use 1.0.0. See LICENSE; parts of others: THIRD_PARTY.md
 """Reads the logbook of the engine (src/journal.h) and tells where time went and what went wrong.   logs.py [FOLDER] [--days N] [--show ID | --json]
 Texts on the screen are for the user. Standard library only; it changes nothing."""
 import collections, json, pathlib, re, statistics, sys, time

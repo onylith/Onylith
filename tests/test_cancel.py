@@ -1,4 +1,4 @@
-# Onylith (c) 2026. Source-available, NOT open source: no copying into other work, no AI training. See LICENSE; parts of others: THIRD_PARTY.md
+# Onylith (c) 2026. Source-available, not open source: PolyForm Noncommercial 1.0.0, or PolyForm Internal Use 1.0.0. See LICENSE; parts of others: THIRD_PARTY.md
 """A client that leaves while its prompt is read must not leave the engine busy: test_cancel.py MODEL_DIR   (found by reading, 2026-12-25: the CPU share's threads kept spinning)"""
 import http.client, json, subprocess, sys, time
 from pathlib import Path

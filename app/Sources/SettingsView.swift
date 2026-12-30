@@ -1,4 +1,4 @@
-// Onylith (c) 2026. Source-available, NOT open source: no copying into other work, no AI training. See LICENSE; parts of others: THIRD_PARTY.md
+// Onylith (c) 2026. Source-available, not open source: PolyForm Noncommercial 1.0.0, or PolyForm Internal Use 1.0.0. See LICENSE; parts of others: THIRD_PARTY.md
 import SwiftUI
 
 struct SettingsView: View {
@@ -62,7 +62,7 @@ private struct Privacy: View {
             Section {
                 Toggle("Keep text already read, for faster answers", isOn: $desk.settings.rememberPrompts)
                 LabeledContent("In use now", value: ByteCountFormatter.string(fromByteCount: size, countStyle: .file))
-            Foot("The model then remembers on disk what it has already read, at most 3 GB per model. If you delete a chat, this is erased too. Temporary chats are never kept here.") }
+            Foot("The model then remembers on disk what it has already read, at most 3 GB per model (8 GB for Qwen4, which can read much longer texts). If you delete a chat, this is erased for all chats; long texts are then read once more. Temporary chats are never kept here.") }
             Section {
                 Button("Show folder with chats") { try? Place.make(Place.chats); NSWorkspace.shared.open(Place.chats) }
                 Button("Delete all chats…", role: .destructive) { sure = true }.disabled(desk.chats.isEmpty && desk.files.all().isEmpty)

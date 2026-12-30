@@ -1,5 +1,44 @@
 # Changelog
 
+## 1.2.0 (30 December 2026)
+
+### Very long texts with Qwen4
+- **Chats and documents of up to 500,000 tokens**, about 370,000 words. It was 16,384, or 40,960 with `--agents`. This works in the app and in the terminal, without a setting. On the test Mac, Qwen4 read 474,529 tokens in 25 minutes (317 tokens per second) and found all ten hidden codes. The other models keep 16,384.
+- **Read once.** The next question about that text of 474,529 tokens began after 1.4 to 2 seconds.
+- **Stopping costs nothing.** If you stop while a long text is being read, it goes on from there the next time. Every 32,000 tokens it is also saved, so a restart does little harm either.
+- **Short chats stay about as fast as in 1.1.0**, with the same words: between 4% slower (code at temperature 0) and 4% faster (Dutch at temperature 1). The memory for a long chat is lent to the model until the chat needs it.
+- Behind those 474,529 tokens Qwen4 wrote about 38 tokens per second over five kinds of answers, between 27 (Dutch) and 64 (JSON).
+- **Beyond 16,384 tokens the chat is kept in a smaller form** (4 bits per number instead of 16), so that more of the model stays in memory. The model predicted English and code just as well with it, and Dutch perhaps a trace worse (0.4%). From 200,000 tokens on, the engine also prefers parts of the model that are already in memory. In such chats the wording of an answer can therefore differ; shorter chats give exactly the same words as before. In the terminal, `ENGINE_WHOLE=0 ENGINE_LEAN=0` in front of a command turns this off; the context is then 200,000 tokens.
+- What was read takes room on the disk: up to 8 GB for Qwen4 (3 GB for the others). 3 GB of the disk always stay free.
+- In the app, one question can hold up to 1.4 MB of text from documents, about 240,000 words in English; it was 27 KB. While the app reads, it shows how long that still takes. If a document turns out not to fit after all, the app reads the beginning and says so.
+
+### Faster
+- **No more waiting after a pause.** A few seconds after an answer, macOS took back the memory of the graphics chip and compressed it. The next question then waited 1.3 to 51 seconds for its first word (four measurements after a pause of 12 seconds, Qwen4). Now that is about 0.2 seconds. The engine holds its memory for five minutes after the last answer; after that, other programs can have it.
+- **Gemma writes faster with some creativity**, which is how the app and most programs ask: by 8 to 14% (250 tokens of code, a story and Dutch at temperature 1; the middle of three rounds, in turn with 1.1.0, always the same words). Qwen4 has the same improvement, but uses it to pay for the much larger context. Ornith stays as fast as it was.
+- **Long chats in the app start answering sooner.** When a chat no longer fits, the app leaves out the oldest questions and answers. It used to do that a little at a time, and then nearly every question made the model read the whole chat again. Now it clears a quarter of the room at once. In a calculated example of 38 questions, 7 instead of 33 had to be read again.
+- **Deleting a chat no longer loads the model again.** The engine forgets everything it had read in about 0.2 seconds and is ready for the next question. With Mistral and MiniCPM5 it still loads again.
+- **The model wakes when you start typing.** After a while without questions it leaves the memory. It now comes back at your first letter, not only when you press Ask. Not after "Unload from memory".
+- Reading long texts is a little faster: some of the work was done twice.
+- When the room for saved text is full, older turns of the same chat go first, instead of another chat.
+- Long programs in an answer cost less work on the screen while they are being written.
+
+### Repaired
+- `./onylith server qwen4 --port 8081` works, and an unknown option gives a clear sentence.
+- **Two engines at once can no longer fill the memory.** Two that started at the same moment, such as the app and a server in Terminal, could together take more memory than the Mac has. On the test Mac that made macOS restart. Now the second one waits 30 seconds for room and then stops with a message that says what to close. Do not run 1.1.0 or older next to another engine.
+- `./onylith doctor --full` measured the memory instead of the disk.
+
+### New for programs
+- `"progress": true` in a streamed request: the engine tells how far it is with reading a long text.
+- `POST /forget`: the engine forgets every chat, in memory and in the text it saved. See [docs/API.md](docs/API.md).
+
+### Good to know
+- **Another licence.** The licence written for Onylith makes way for two standard ones: [PolyForm Noncommercial](LICENSE) for everyone, and [PolyForm Internal Use](LICENSE-INTERNAL-USE.md) for companies. You may now also change and share Onylith, as long as it is not commercial. It is still source-available, not open source.
+- In chats that are too long, the model now sees somewhat less of the oldest part, so an answer there can differ from the one 1.1.0 gave. Qwen4 chats beyond 16,384 tokens can also be worded differently (see above). All other answers stay the same.
+
+### What was tested
+- Every automatic test with Qwen4, Gemma and Ornith, on one iMac M4 with 16 GB. After forgetting, all memory of the engine was compared with that of an engine that had never read the chat: nothing was left.
+- Not tested: Mistral and MiniCPM5 with this version, and other Macs. Longer than 500,000 tokens was not tried.
+
 ## 1.1.0 (29 December 2026)
 
 ### New

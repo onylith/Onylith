@@ -1,5 +1,5 @@
 #!/bin/bash
-# Onylith (c) 2026. Source-available, NOT open source: no copying into other work, no AI training. See LICENSE; parts of others: THIRD_PARTY.md
+# Onylith (c) 2026. Source-available, not open source: PolyForm Noncommercial 1.0.0, or PolyForm Internal Use 1.0.0. See LICENSE; parts of others: THIRD_PARTY.md
 # Builds Onylith.app with Apple's Command Line Tools only.  build.sh [check]   check: quick build with the tests in it, in .cache/app
 set -euo pipefail; cd "$(dirname "$0")"; R=$(cd .. && pwd); W=$R/.cache/app; mkdir -p "$W"; CLT=/Library/Developer/CommandLineTools
 # Some Macs have two files that define the same module in the Command Line Tools (a leftover of an older version). Hide the old one from the compiler, change nothing on the system.

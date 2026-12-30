@@ -1,4 +1,4 @@
-# Onylith (c) 2026. Source-available, NOT open source: no copying into other work, no AI training. See LICENSE; parts of others: THIRD_PARTY.md
+# Onylith (c) 2026. Source-available, not open source: PolyForm Noncommercial 1.0.0, or PolyForm Internal Use 1.0.0. See LICENSE; parts of others: THIRD_PARTY.md
 """./onylith get against a small server of our own that breaks off, damages, refuses and ignores ranges. Needs no model and no internet."""
 import hashlib, http.server, json, os, pathlib, random, shutil, subprocess, sys, tempfile, threading, time
 R = pathlib.Path(__file__).resolve().parent.parent; T = pathlib.Path(tempfile.mkdtemp()); bad = 0; rnd = random.Random(5); data = {f: rnd.randbytes(n) if hasattr(rnd, "randbytes") else os.urandom(n) for f, n in {"big-unbound/experts.bin": 9000000, "big-unbound/fixed.bin": 3000000, "big-unbound/index.json": 900, "big-flash/index.json": 500, "big-flash/fixed.bin": 700000}.items()}; mode = {"cut": 0, "damage": 0, "error": 0, "norange": False, "slow": 0, "garbage": 0, "chunked": 0}; asked = []

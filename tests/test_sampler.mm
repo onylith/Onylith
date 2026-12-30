@@ -1,4 +1,4 @@
-// Onylith (c) 2026. Source-available, NOT open source: no copying into other work, no AI training. See LICENSE; parts of others: THIRD_PARTY.md
+// Onylith (c) 2026. Source-available, not open source: PolyForm Noncommercial 1.0.0, or PolyForm Internal Use 1.0.0. See LICENSE; parts of others: THIRD_PARTY.md
 // Sampling against a plain, separate calculation: chi-square over many draws for several settings. Prints the largest z-score.
 #include "../src/gen.h"
 static std::vector<double> exact(const std::vector<float>& z, const Sampling& s) {      // straightforward version: sort everything
@@ -15,4 +15,7 @@ int main() { VOCAB = 262144; arch.softcap = 30;
     // found in review: tiny temperatures, min_p = 1, and top-p measured against all tokens instead of the collected ones
     const uint32_t best = (uint32_t)(std::max_element(z.begin(), z.end()) - z.begin()); for (float T : {1e-3f, 1e-4f, 1.0f}) for (int k : {0, 64}) { Sampling m; m.temperature = T; m.top_p = 1; m.top_k = k; m.min_p = 1; Sampler y(m); for (int i = 0; i < 20; i++) if (y.pick(zp) != best) { bad++; printf("WRONG min_p = 1, T = %g\n", T); break; } }
     { std::vector<float> w(VOCAB, -28.0f); w[5] = 2; w[9] = 2 - 6.2f; Sampling m; m.temperature = 2; m.top_p = 0.95f; m.top_k = 0; m.min_p = 0.02f; m.seeded = true; m.seed = 4; auto e = exact(w, m); Sampler y(m); int c = 0; for (int i = 0; i < 3000; i++) c += y.pick(w.data()) == 9; const double x = e[9] * 3000; printf("heavy tail: %d drawn, %.0f expected\n", c, x); if (fabs(c - x) > 5 * sqrt(x) + 1) { bad++; puts("WRONG heavy tail"); } }
+    { std::vector<float> w(VOCAB, NAN); Sampling q; q.top_k = 20; Sampler y(q); const uint32_t t = y.pick(w.data()); if (t >= (uint32_t)VOCAB) { bad++; puts("WRONG broken scores"); } }
+    // the short way (few) must choose the same word as the full way, also with equal scores and with a last block that is not full
+    { int differ = 0, n = 0; for (int words : {262144, 248320, 32000, 33000}) { VOCAB = words; std::vector<float> w(words); for (int kind = 0; kind < 3; kind++) { for (int i = 0; i < words; i++) w[i] = kind == 0 ? nd(g) * 2 - 12 : kind == 1 ? (float)(int)(nd(g) * 3) : i > words - 90 ? 20 + nd(g) : nd(g); for (float T : {0.2f, 1.0f, 1.8f}) for (int k : {1, 20, 64, 500}) for (float mp : {0.f, 0.05f}) { Sampling q; q.temperature = T; q.top_k = k; q.top_p = 0.95f; q.min_p = mp; q.seeded = true; q.seed = 11; setenv("ENGINE_FULLPICK", "1", 1); Sampler A(q); unsetenv("ENGINE_FULLPICK"); Sampler B(q); for (int i = 0; i < 12; i++, n++) differ += A.pick(w.data()) != B.pick(w.data()); } } } VOCAB = 262144; bad += differ > 0; printf("%s short way against full way: %d of %d choices differ\n", differ ? "WRONG" : "ok   ", differ, n); }
     puts(bad ? "WRONG" : "OK"); return bad != 0; }

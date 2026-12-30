@@ -1,4 +1,4 @@
-// Onylith (c) 2026. Source-available, NOT open source: no copying into other work, no AI training. See LICENSE; parts of others: THIRD_PARTY.md
+// Onylith (c) 2026. Source-available, not open source: PolyForm Noncommercial 1.0.0, or PolyForm Internal Use 1.0.0. See LICENSE; parts of others: THIRD_PARTY.md
 // The page asks nothing while it cannot be seen, and nobody but its own server.  Opens a Chrome window for some seconds (its own empty profile).  node tests/page_hidden.mjs
 import http from "node:http"; import fs from "node:fs"; import { spawn } from "node:child_process";
 const root = new URL("..", import.meta.url).pathname, page = fs.readFileSync(root + "src/stats.html"), data = fs.readFileSync(root + ".cache/stats-t/d.json", "utf8").replace('"phase":"idle"', '"phase":"writing"'), sleep = s => new Promise(r => setTimeout(r, 1000 * s)); let asked = 0;

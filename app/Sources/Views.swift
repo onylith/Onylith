@@ -1,4 +1,4 @@
-// Onylith (c) 2026. Source-available, NOT open source: no copying into other work, no AI training. See LICENSE; parts of others: THIRD_PARTY.md
+// Onylith (c) 2026. Source-available, not open source: PolyForm Noncommercial 1.0.0, or PolyForm Internal Use 1.0.0. See LICENSE; parts of others: THIRD_PARTY.md
 import SwiftUI
 import UniformTypeIdentifiers
 
@@ -87,7 +87,7 @@ private struct ModelMenuBody: View {
             }.pickerStyle(.inline).labelsHidden()
             Divider()
             if case .failed(let why) = engine.state { Text(why); Button("Try again") { desk.load() }.disabled(desk.busy != nil) }
-            else if engine.state == .ready { Button("Unload from memory") { Task { await engine.unload() } }.disabled(desk.busy != nil) } else { Button("Load now") { desk.load() }.disabled(desk.busy != nil || engine.state == .loading) }
+            else if engine.state == .ready { Button("Unload from memory") { desk.unload() }.disabled(desk.busy != nil) } else { Button("Load now") { desk.load() }.disabled(desk.busy != nil || engine.state == .loading) }
         } label: {
             HStack(spacing: 6) { Image(systemName: state.1).foregroundStyle(state.2).accessibilityHidden(true); Text((desk.model?.name ?? "No model") + (state.0.isEmpty || state.0 == "ready" ? "" : " (\(state.0))")).fontWeight(.medium) }
         }
@@ -217,14 +217,14 @@ struct LiveAnswer: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             if !live.message.thought.isEmpty { Thought(text: live.message.thought, running: live.phase == .thinking) }
-            if !live.message.text.isEmpty { MarkdownView(text: live.message.text, size: size).equatable() }
+            if !live.message.text.isEmpty { MarkdownView(text: live.message.text, size: size).equatable().environment(\.writing, true) }
             else if live.phase != .thinking { TimelineView(.periodic(from: .now, by: 1)) { t in HStack(spacing: 10) { ProgressView().controlSize(.small); Text(words(t.date)).foregroundStyle(Look.soft) } } }
         }.frame(maxWidth: .infinity, alignment: .leading).accessibilityElement(children: .contain).accessibilityLabel("Answer, being written").onChange(of: live.message) { grown() }.onChange(of: live.phase) { grown() }
     }
     private func words(_ now: Date) -> String {
         switch live.phase {
         case .loading: return "The model is loading…"
-        case .reading(let s): return s > 4 ? "Reading what you provided, about \(Int(s.rounded())) seconds…" : "Reading your question…"
+        case .reading(let s): return Desk.reading(s)
         case .thinking: return "Thinking…"; case .writing: return "Writing…"
         }
     }

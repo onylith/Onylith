@@ -1,4 +1,4 @@
-# Onylith (c) 2026. Source-available, NOT open source: no copying into other work, no AI training. See LICENSE; parts of others: THIRD_PARTY.md
+# Onylith (c) 2026. Source-available, not open source: PolyForm Noncommercial 1.0.0, or PolyForm Internal Use 1.0.0. See LICENSE; parts of others: THIRD_PARTY.md
 """What agent harnesses (ARTEX, OpenCode and the like) need from the server: several requests at once, signs of life, clear errors, forced tool calls.   test_agents.py MODEL_DIR"""
 import http.client, json, os, shutil, socket, subprocess, sys, threading, time
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); os.chdir(R); s = socket.socket(); s.bind(("127.0.0.1", 0)); PORT = s.getsockname()[1]; s.close(); ST = ".cache/test-agents"; shutil.rmtree(ST, ignore_errors=True); bad = 0

@@ -1,6 +1,6 @@
 # What in this engine is not ours
 
-Onylith's own terms (`LICENSE`) do not apply to the parts listed under "Weights", "Code and close derivations in the engine" and "In the release package": those stay under the licence named. Some files named below are only in the author's own work folder and are not published.
+Onylith's own terms (`LICENSE` and `LICENSE-INTERNAL-USE.md`) do not apply to the parts listed under "Weights", "Code and close derivations in the engine" and "In the release package": those stay under the licence named. Some files named below are only in the author's own work folder and are not published.
 
 The engine itself (C++, Metal kernels, file format, quantizer, tokenizer, server) was written for this project. Below: what it takes from others. Licence texts are in `licences/` and next to the weights. This list was made by reading the source side by side with the projects named (2026-12-24); it is not legal advice.
 

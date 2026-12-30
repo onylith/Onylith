@@ -1,4 +1,4 @@
-// Onylith (c) 2026. Source-available, NOT open source: no copying into other work, no AI training. See LICENSE; parts of others: THIRD_PARTY.md
+// Onylith (c) 2026. Source-available, not open source: PolyForm Noncommercial 1.0.0, or PolyForm Internal Use 1.0.0. See LICENSE; parts of others: THIRD_PARTY.md
 // The engine runs as a program of its own; this starts it, watches it and stops it.
 import Foundation
 import Darwin
@@ -110,8 +110,8 @@ enum EngineError: LocalizedError {
         FileManager.default.createFile(atPath: Place.log.path, contents: nil, attributes: [.posixPermissions: 0o600])
         let log = try FileHandle(forWritingTo: Place.log), p = Process()
         p.executableURL = exe; p.currentDirectoryURL = Self.parts
-        p.arguments = ["serve", "--model", m.folder.path, "--tokenizer", words.path, "--draft", m.helper?.path ?? "off", "--port", "\(port)", "--ctx", "\(Limits.context)", "--parent", "\(getpid())"]
-            + (o.remember ? ["--store", Place.prompts.appendingPathComponent(m.id).path, "--store-gb", "3"] : ["--store-gb", "0"])
+        p.arguments = ["serve", "--model", m.folder.path, "--tokenizer", words.path, "--draft", m.helper?.path ?? "off", "--port", "\(port)", "--ctx", "\(Limits.context(m.id))", "--parent", "\(getpid())"]
+            + (o.remember ? ["--store", Place.prompts.appendingPathComponent(m.id).path, "--store-gb", "\(Limits.saved(m.id))"] : ["--store-gb", "0"])
         var env = ProcessInfo.processInfo.environment.filter { !$0.key.hasPrefix("ENGINE_") }; env["ENGINE_KEY"] = key; let mark = UUID().uuidString; env["ENGINE_INSTANCE"] = mark; p.environment = env
         p.standardOutput = log; p.standardError = log; p.standardInput = FileHandle.nullDevice
         p.terminationHandler = { [weak self] q in Task { @MainActor in self?.ended(q) } }
@@ -151,6 +151,8 @@ enum EngineError: LocalizedError {
     /// The last words of the engine, in words a person can act on.
     static func reason(_ text: String? = nil) -> String {
         let t = (text ?? (try? String(contentsOf: Place.log, encoding: .utf8)) ?? "").suffix(3000)
+        if t.contains("another Onylith engine") { return "Another Onylith engine is running, and two do not fit in the memory of this Mac. Close the other one first (for example in Terminal), then try again." }
+        if t.contains("not enough memory: this model") { return "Other programs hold too much memory. Close other AI programs, such as Ollama or LM Studio, or restart the Mac, and try again." }
         if t.contains("Insufficient Memory") || t.contains("OutOfMemory") { return "There is too little free memory. Close other apps, or choose a model that uses less memory, and try again." }
         if t.contains("cannot listen on port") { return "The port is already in use by another app." }
         if ["missing weight", "no experts.bin", "no ngram.bin", "no index.json", "missing tensor", "books.bin", "expert file"].contains(where: { t.contains($0) }) { return "The files of this model are not complete. Copy the model again." }

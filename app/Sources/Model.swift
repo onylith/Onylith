@@ -1,4 +1,4 @@
-// Onylith (c) 2026. Source-available, NOT open source: no copying into other work, no AI training. See LICENSE; parts of others: THIRD_PARTY.md
+// Onylith (c) 2026. Source-available, not open source: PolyForm Noncommercial 1.0.0, or PolyForm Internal Use 1.0.0. See LICENSE; parts of others: THIRD_PARTY.md
 // What the app remembers: conversations, settings, and where they live on disk.
 import Foundation
 import SwiftUI
@@ -56,8 +56,9 @@ struct Conversation: Codable, Identifiable, Equatable {
     var messages: [Message] = []
     var thinking = false
     var temporary = false    // never written to disk
+    var out: [UUID] = []     // questions that no longer fit and are left out, with their answers; see Desk.pack
     init() {}
-    init(from d: Decoder) throws { let c = try d.container(keyedBy: CodingKeys.self); id = try c.decode(UUID.self, forKey: .id); title = try c.or(.title, ""); created = try c.or(.created, Date()); changed = try c.or(.changed, Date()); messages = try c.or(.messages, []); thinking = try c.or(.thinking, false); temporary = try c.or(.temporary, false) }
+    init(from d: Decoder) throws { let c = try d.container(keyedBy: CodingKeys.self); id = try c.decode(UUID.self, forKey: .id); title = try c.or(.title, ""); created = try c.or(.created, Date()); changed = try c.or(.changed, Date()); messages = try c.or(.messages, []); thinking = try c.or(.thinking, false); temporary = try c.or(.temporary, false); out = try c.or(.out, []) }
     var shownTitle: String { title.isEmpty ? (temporary ? "Temporary chat" : "New chat") : title }
 }
 

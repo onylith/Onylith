@@ -1,4 +1,4 @@
-# Onylith (c) 2026. Source-available, NOT open source: no copying into other work, no AI training. See LICENSE; parts of others: THIRD_PARTY.md
+# Onylith (c) 2026. Source-available, not open source: PolyForm Noncommercial 1.0.0, or PolyForm Internal Use 1.0.0. See LICENSE; parts of others: THIRD_PARTY.md
 """Our own weight files for Qwen4-35B-A3B straight from Hugging Face, without storing the 114 GB original.
   convert_qwen4.py test             a few pieces: speed and rounding error
   convert_qwen4.py run OUT_DIR      can be stopped and started again (finished pieces are listed in OUT_DIR/done.txt)

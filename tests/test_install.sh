@@ -1,5 +1,5 @@
 #!/bin/bash
-# Onylith (c) 2026. Source-available, NOT open source: no copying into other work, no AI training. See LICENSE; parts of others: THIRD_PARTY.md
+# Onylith (c) 2026. Source-available, not open source: PolyForm Noncommercial 1.0.0, or PolyForm Internal Use 1.0.0. See LICENSE; parts of others: THIRD_PARTY.md
 # The install script, with the packages in release/ from a server on this Mac and a home folder of its own. Touches nothing of the real user.
 # Three parts that do not need each other run at the same time, each with its own home folder, server and folder for the lock.
 cd "$(dirname "$0")/.."

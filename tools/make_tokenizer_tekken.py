@@ -1,4 +1,4 @@
-# Onylith (c) 2026. Source-available, NOT open source: no copying into other work, no AI training. See LICENSE; parts of others: THIRD_PARTY.md
+# Onylith (c) 2026. Source-available, not open source: PolyForm Noncommercial 1.0.0, or PolyForm Internal Use 1.0.0. See LICENSE; parts of others: THIRD_PARTY.md
 """Mistral's tekken.json into our binary form (TOK5; layout: see make_tokenizer_bytes.py; no merges, a piece joins when the joined bytes are a token).  make_tokenizer_tekken.py TEKKEN.json OUT.bin
 Added are the control tokens that have a name; the engine hides all 1,000 numbers below the words from the reader."""
 import base64, json, struct, sys

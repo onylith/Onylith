@@ -1,4 +1,4 @@
-// Onylith (c) 2026. Source-available, NOT open source: no copying into other work, no AI training. See LICENSE; parts of others: THIRD_PARTY.md
+// Onylith (c) 2026. Source-available, not open source: PolyForm Noncommercial 1.0.0, or PolyForm Internal Use 1.0.0. See LICENSE; parts of others: THIRD_PARTY.md
 // The guessing head that Mistral trained along with the model ("MTP"): one block of attention and experts. From the model's last state and the word chosen after it, it guesses the word after that; fed with its own state, the next ones.
 // Names and shapes come from the published weights; the order of the two inputs was found by trying both (tools/mtp_mistral5.py). A wrong guess costs time, never a wrong word.
 #pragma once

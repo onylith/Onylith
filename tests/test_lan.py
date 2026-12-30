@@ -1,4 +1,4 @@
-# Onylith (c) 2026. Source-available, NOT open source: no copying into other work, no AI training. See LICENSE; parts of others: THIRD_PARTY.md
+# Onylith (c) 2026. Source-available, not open source: PolyForm Noncommercial 1.0.0, or PolyForm Internal Use 1.0.0. See LICENSE; parts of others: THIRD_PARTY.md
 """The engine on the network: only with a key.   test_lan.py MODEL_DIR   (ENGINE: other binary)"""
 import http.client, json, os, socket, subprocess, sys, time
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); os.chdir(R); E = os.environ.get("ENGINE", "bin/engine"); KEY = "test-" + "k" * 40; bad = 0

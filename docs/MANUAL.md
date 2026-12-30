@@ -16,7 +16,7 @@ Give all commands in the folder of the terminal package, or in the folder of the
 | `./onylith server qwen4` | server on port 8080, for this Mac only |
 | `./onylith server qwen4 8090` | the same on another port |
 | `./onylith server qwen4 --dashboard` | with a dashboard at `http://127.0.0.1:8080/stats` |
-| `./onylith server qwen4 --agents` | for agent programs: a context of 40,960 tokens, a log, reachable from a container |
+| `./onylith server qwen4 --agents` | for agent programs: room for long chats (Qwen4 500,000 tokens, the others 40,960), a log, reachable from a container |
 | `./onylith server qwen4 --network` | the same, also for other computers on your network, with an API key |
 | `./onylith logs` | summary of the log |
 | `./onylith doctor` | is everything in order? Says what is wrong and what to do about it. `--full` also reads every model file to the end, and compares the models of `./onylith get` with their list (Qwen4: half a minute or more) |
@@ -61,7 +61,7 @@ What the terminal package keeps is in the folder `.cache` inside its own folder.
 
 | Folder | What | How much |
 |---|---|---|
-| `.cache/prompts` | text already read, so that it does not have to be read again | at most 3 GB per model |
+| `.cache/prompts` | text already read, so that it does not have to be read again | at most 3 GB per model, 8 GB for Qwen4; 3 GB of the disk always stay free |
 | `.cache/logs` | log, only with `--agents` and `--network` | at most 256 MB |
 | `.cache/llm` | the key and temporary messages | very little |
 
@@ -74,7 +74,7 @@ What the terminal package keeps is in the folder `.cache` inside its own folder.
 The engine chooses the best settings for each model itself. You can also start it directly, from the program's folder:
 
 ```
-bin/engine serve --model models/own/qwen4-unbound --port 8080 --ctx 16384
+bin/engine serve --model models/own/qwen4-unbound --port 8080 --ctx 500000
 ```
 
 | Option | Meaning | Default |
@@ -92,9 +92,15 @@ bin/engine serve --model models/own/qwen4-unbound --port 8080 --ctx 16384
 | `ENGINE_LISTEN` | address to listen on, for example `0.0.0.0`; requires a key of at least 32 characters |
 | `ENGINE_HOSTS` | extra names under which programs on this Mac may address the engine |
 | `ENGINE_LOG` | folder for the log |
+| `ENGINE_HOLD` | for how many seconds after the last answer the engine holds its memory, so that the next one starts at once; default 300 |
+| `ENGINE_WHOLE` | Qwen4: how many tokens of a chat are kept with 16 bits per number, the later ones have 4; default 16384. `0` keeps all of them in 16 bits: slower in a long chat, and 2.7 GB more memory at 200,000 tokens. The largest context is then 200,000 tokens in `./onylith` |
+| `ENGINE_SMALL` | Qwen4: `8` keeps the later tokens with 8 bits instead of 4 |
+| `ENGINE_LEAN` | Qwen4: how strongly experts in memory are preferred while writing, from 200,000 tokens on; default 0.25, `0` is off |
 | `ENGINE_WAIT=10 ENGINE_PICK=10` | Mistral in the exact mode: about half as fast, but repeatable |
 
-A larger context costs memory. With Qwen4, fewer experts then fit, and writing in long chats becomes somewhat slower.
+`./onylith server` gives Qwen4 500,000 tokens and the other models 16,384. A larger context costs memory. Qwen4 lends that memory to its experts until a chat needs it, so short chats lose only a little speed and really long ones more. Its largest context is 1,048,576 tokens; more than 500,000 was not tried.
+
+**One engine at a time.** Two large models do not fit in 16 GB. Since 1.2.0 a second engine waits 30 seconds for room and then stops with a message. Older versions do not check this well: close them first. Two engines at once can make macOS restart.
 
 ## Troubleshooting
 
@@ -104,7 +110,7 @@ A larger context costs memory. With Qwen4, fewer experts then fit, and writing i
 | `There is no model in models/own yet` | see [MODELS.md](MODELS.md) |
 | `Insufficient Memory`, or the engine stops right away | close heavy programs and wait ten seconds; macOS only gives back the memory of a stopped engine after a few seconds |
 | `cannot listen on port` | another program is using the port; choose another one |
-| Error 400 with `maximum context length` | the chat is too long; shorten it or start with `--agents` |
+| Error 400 with `maximum context length` | the chat is too long; shorten it, or start with `--agents` (40,960 tokens; Qwen4 always has 500,000) |
 | Error 401 | the key is missing or wrong |
 | Error 403 | the request comes from a web page or uses an unknown name; see `ENGINE_HOSTS` |
 | Error 503 | 32 requests are already waiting; try again after 5 seconds |

@@ -1,4 +1,4 @@
-# Onylith (c) 2026. Source-available, NOT open source: no copying into other work, no AI training. See LICENSE; parts of others: THIRD_PARTY.md
+# Onylith (c) 2026. Source-available, not open source: PolyForm Noncommercial 1.0.0, or PolyForm Internal Use 1.0.0. See LICENSE; parts of others: THIRD_PARTY.md
 """Behaves like an agent harness: several agents with the same instructions and tools ask at the same time, each with a growing history.
 harness.py [--agents 5] [--turns 4] [--tokens 120] [--model DIR] [--ctx 16384] [--out FILE] [--ref FILE] [--one]
 --one: the same agents one after another (the reference). --ref: compare every reply with that file. Prints waiting, first word, reading again, total speed."""

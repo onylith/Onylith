@@ -1,4 +1,4 @@
-// Onylith (c) 2026. Source-available, NOT open source: no copying into other work, no AI training. See LICENSE; parts of others: THIRD_PARTY.md
+// Onylith (c) 2026. Source-available, not open source: PolyForm Noncommercial 1.0.0, or PolyForm Internal Use 1.0.0. See LICENSE; parts of others: THIRD_PARTY.md
 // Fetching a model, only when the user presses the button. The same way of working as tools/get_model.py, so either can finish what the other began:
 // models.json says exactly which files belong to a model (size and SHA-256); everything is collected in .get-NAME; a folder moves to its place only when it is whole and undamaged.
 import CryptoKit

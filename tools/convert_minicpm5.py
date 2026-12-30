@@ -1,4 +1,4 @@
-# Onylith (c) 2026. Source-available, NOT open source: no copying into other work, no AI training. See LICENSE; parts of others: THIRD_PARTY.md
+# Onylith (c) 2026. Source-available, not open source: PolyForm Noncommercial 1.0.0, or PolyForm Internal Use 1.0.0. See LICENSE; parts of others: THIRD_PARTY.md
 """Our own weight files for MiniCPM5 15B-A2.5B straight from Hugging Face, without storing the 30 GB original.
   convert_minicpm5.py OUT_DIR [--layers N] [--stock]      can be stopped and started again (finished pieces are listed in OUT_DIR/done.txt); --layers: only the first N, for a check
 experts.bin: 27 layers x 160 experts, 4 bits (gate, up, down, then one half scale per 32 weights; the layout of Qwen4's file). fixed.bin: everything else; layer 0's dense block and the shared experts at 8 bits, the router at 16, its bias at 32."""

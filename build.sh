@@ -1,5 +1,5 @@
 #!/bin/bash
-# Onylith (c) 2026. Source-available, NOT open source: no copying into other work, no AI training. See LICENSE; parts of others: THIRD_PARTY.md
+# Onylith (c) 2026. Source-available, not open source: PolyForm Noncommercial 1.0.0, or PolyForm Internal Use 1.0.0. See LICENSE; parts of others: THIRD_PARTY.md
 # Builds everything of our own into bin/. Needs only Apple's Command Line Tools.
 set -euo pipefail; cd "$(dirname "$0")"; mkdir -p bin
 F="-std=c++20 -O3 -Wall -Wno-unused-function -fobjc-arc -mcpu=apple-m2 -DACCELERATE_NEW_LAPACK"

@@ -1,4 +1,4 @@
-# Onylith (c) 2026. Source-available, NOT open source: no copying into other work, no AI training. See LICENSE; parts of others: THIRD_PARTY.md
+# Onylith (c) 2026. Source-available, not open source: PolyForm Noncommercial 1.0.0, or PolyForm Internal Use 1.0.0. See LICENSE; parts of others: THIRD_PARTY.md
 """Our own weight file for a DFlash draft model (z-lab's structure) from a local copy of the original.  convert_dflash.py IN_DIR OUT_DIR [--embed-scale S]"""
 import json, os, sys
 import numpy as np, torch

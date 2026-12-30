@@ -1,4 +1,4 @@
-# Onylith (c) 2026. Source-available, NOT open source: no copying into other work, no AI training. See LICENSE; parts of others: THIRD_PARTY.md
+# Onylith (c) 2026. Source-available, not open source: PolyForm Noncommercial 1.0.0, or PolyForm Internal Use 1.0.0. See LICENSE; parts of others: THIRD_PARTY.md
 """The logbook: is everything in it, is the key not, and does the summary find what went wrong?   test_logs.py MODEL_DIR   (ENGINE: other binary)"""
 import http.client, json, os, shutil, socket, subprocess, sys, threading, time
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); os.chdir(R); E = os.environ.get("ENGINE", "bin/engine"); L = ".cache/test-logbook"; shutil.rmtree(L, ignore_errors=True); KEY = "test-" + "q" * 40; bad = 0

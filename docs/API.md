@@ -18,6 +18,7 @@ curl http://127.0.0.1:8080/v1/chat/completions \
 |---|---|
 | `POST /v1/chat/completions` | ask for an answer |
 | `GET /v1/models` | name of the model and the length of the context |
+| `POST /forget` | the engine forgets every chat, in memory and in the text it saved, and stays loaded. It first finishes what was asked before. Chats of other programs then have to be read again. The log is not touched. Mistral and MiniCPM5 cannot do this: error 501 |
 | `GET /health` | whether the server is there; never asks for a key |
 | `GET /stats`, `/stats/data`, `/metrics` | only with the dashboard on |
 
@@ -45,6 +46,7 @@ Our own fields, which OpenAI does not have:
 | `chat_template_kwargs: {"enable_thinking": true}` | thinking on or off; takes precedence over `reasoning_effort` |
 | `thinking_budget` | thinking stops after about this many tokens, at most a quarter later; -1 = no limit |
 | `store: false` | do not keep the text already read in `.cache/prompts`. The log (with `--agents` and `--network`) does record the chat, unless you start with `--no-log` |
+| `progress: true` | with `stream`: while a long text is read, comment lines such as `: read 20480 of 100764` tell how far it is |
 | `reserve` | keep this many tokens free for the answer; if that does not fit, you get error 400 |
 
 Not supported: `response_format` (except `text`), `logprobs`, `n` greater than 1, and images. These give error 400.
@@ -72,5 +74,5 @@ The format is that of OpenAI. In addition:
 | 400 | something in the request is not right; `context_length_exceeded` if the chat is too long |
 | 401 | the key is missing or wrong |
 | 403 | the request comes from a web page or an unknown name |
-| 413 | the request is larger than 4 MB |
+| 413 | the request is larger than 4 MB, or 16 MB with Qwen4 |
 | 503 | too many requests waiting; it says after how many seconds you can try again |

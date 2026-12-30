@@ -1,4 +1,4 @@
-# Onylith (c) 2026. Source-available, NOT open source: no copying into other work, no AI training. See LICENSE; parts of others: THIRD_PARTY.md
+# Onylith (c) 2026. Source-available, not open source: PolyForm Noncommercial 1.0.0, or PolyForm Internal Use 1.0.0. See LICENSE; parts of others: THIRD_PARTY.md
 """./onylith get [MODEL]: fetches a converted model, checks every file and puts it in models/own. Standard library only, Python 3.9 or newer.
 tools/models.json says what belongs to a model: the exact version on Hugging Face, and the size and SHA-256 of every file. Only a file that matches gets its real name.
 Everything is collected in models/own/.get-NAME. A folder moves to its place when it is complete, so a half model is never seen. Stopped halfway? The same command goes on."""

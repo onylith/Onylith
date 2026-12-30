@@ -1,4 +1,4 @@
-# Onylith (c) 2026. Source-available, NOT open source: no copying into other work, no AI training. See LICENSE; parts of others: THIRD_PARTY.md
+# Onylith (c) 2026. Source-available, not open source: PolyForm Noncommercial 1.0.0, or PolyForm Internal Use 1.0.0. See LICENSE; parts of others: THIRD_PARTY.md
 """Faults found by reading all code (27 Dec 2026), so that they stay away. No model needed; one check more with Ornith.   test_reviewed.py"""
 import glob, json, os, random, re, signal, subprocess, sys, time
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); os.chdir(R); bad = 0
@@ -12,6 +12,13 @@ T = [{"type": "function", "function": {"name": "write", "parameters": {"type": "
 A = {"Ornith": (["bin/texttool", "xmlcall", "models/own/tokenizer-qwen.bin"], {"text": X, "tools": T}), "Qwen4": (["bin/texttool4"], {"cmd": "call", "text": X, "tools": T}), "MiniCPM5": (["bin/texttool5", "call", "models/own/tokenizer-minicpm5.bin"], {"text": M, "tools": T})}
 for n, (c, q) in A.items(): r = tool(c, q)[0][0]; ok(f"types of values, {n}", r and r["args"] == want, r); r = tool(c, dict(q, tools=[T[0]["function"]]))[0][0]; ok(f"the same with tools without a wrapper, {n}", r and r["args"] == want, r)
 for n, w in (("Ornith", "5"), ("Qwen4", 5), ("MiniCPM5", "5")): c, q = A[n]; r = tool(c, dict(q, tools=[]))[0][0]; ok(f"nothing known about the tool, {n}: as before", r and r["args"]["limit"] == w, r)
+# the options of the server: a sentence, not a page of code
+import importlib.machinery, importlib.util; o = importlib.util.spec_from_loader("ony", importlib.machinery.SourceFileLoader("ony", "onylith")); ony = importlib.util.module_from_spec(o); sys.dont_write_bytecode = True; o.loader.exec_module(ony)
+def words(*a):
+    try: return ony.where(a)
+    except SystemExit as e: return str(e.code)
+for a, w in {("qwen4",): ("qwen4", 8080), (): (None, 8080), ("qwen4", "8124"): ("qwen4", 8124), ("8124",): (None, 8124), ("26",): ("26", 8080), ("26", "8081"): ("26", 8081), ("qwen4", "--port", "8124"): ("qwen4", 8124), ("--port=8124", "qwen4"): ("qwen4", 8124)}.items(): ok(f"server {' '.join(a)}", words(*a) == w, words(*a))
+for a in (("qwen4", "--prot", "8124"), ("qwen4", "--port"), ("qwen4", "--port", "x"), ("qwen4", "70000"), ("qwen4", "0"), ("qwen4", "80x"), ("--ctx", "9")): w = words(*a); ok(f"server {' '.join(a)}: refused in words", isinstance(w, str) and "Use: ./onylith server" in w, w)
 # long runs must not take quadratic time, and digits still go in threes from the right
 for n, c in {"Mistral 5": ["bin/texttool6", "tok", "models/own/tokenizer-mistral5.bin"], "Gemma": ["bin/texttool", "tok", "models/own/tokenizer.bin"], "Ornith": ["bin/texttool", "tok", "models/own/tokenizer-qwen.bin"], "MiniCPM5": ["bin/texttool5", "tok", "models/own/tokenizer-minicpm5.bin"]}.items():
     for name, s in (("digits", "7"), ("blanks", " "), ("letters", "a"), ("new lines", "\n"), ("dots", ".")): i, t = tool(c, s * 300_000); ok(f"300 KB of {name}, {n}", len(i[0]) > 0 and t < 5, f"{t:.1f} s")

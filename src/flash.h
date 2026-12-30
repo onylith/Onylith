@@ -1,4 +1,4 @@
-// Onylith (c) 2026. Source-available, NOT open source: no copying into other work, no AI training. See LICENSE; parts of others: THIRD_PARTY.md
+// Onylith (c) 2026. Source-available, not open source: PolyForm Noncommercial 1.0.0, or PolyForm Internal Use 1.0.0. See LICENSE; parts of others: THIRD_PARTY.md
 // DFlash is by z-lab (MIT, Copyright (c) 2026 Z Lab), version 2 by Inco AI; the position of the taps was checked in llama.cpp (MIT) and oMLX (Apache-2.0). Own code; see THIRD_PARTY.md.
 // DFlash draft model (versions 1 and 2): from the main model's own states after a few of its layers it guesses the next 7 tokens in one step. A wrong guess costs time, never a wrong token.
 #pragma once
@@ -45,6 +45,8 @@ public:
     static const int COMMON = 98304; float rare = 0; bool all = false; void wrote(uint32_t t) { rare = rare * 0.98f + (t >= COMMON ? 0.02f : 0); all = rare > (all ? 0.01f : 0.04f); }
     float least_ = 0;      // a place reached with less than this chance gets no guess (p = 0); 0: all seven
     static const int B = 8; double seconds = 0, gpu = 0, pick_ = 0; uint64_t steps = 0, slides = 0;      // gpu, pick_: of version 2
+    std::vector<id<MTLBuffer>> traces() const { std::vector<id<MTLBuffer>> w; for (auto b : {fs, fb, c, cn, k, v, q, Q, S, P, sum, h, a, o, z, ids, pick, pr, b1, cf, a2, sel, fe}) if (b) w.push_back(b); return w; }      // none of these is filled before the first guess
+    void forget() { have = at = rows = 0; rare = 0; all = false; for (auto b : traces()) memset(b.contents, 0, b.length); }
     const float* out() const { return (float*)a.contents; } bool second() const { return two; } const float* seen() const { return (float*)fb.contents; }      // for tests; seen: the states of the last prompt batch (version 2)
     Flash(Model& m_, const std::string& dir) : m(m_) {
         NSData* d = [NSData dataWithContentsOfFile:@((dir + "/index.json").c_str())]; NSDictionary* f = d ? [NSJSONSerialization JSONObjectWithData:d options:0 error:nil][@"flash"] : nil; if (!f) die("no draft model in " + dir); if ([f[@"dim"] intValue] != DIM) die("this draft model belongs to another model");

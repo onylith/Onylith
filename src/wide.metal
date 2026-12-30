@@ -1,4 +1,4 @@
-// Onylith (c) 2026. Source-available, NOT open source: no copying into other work, no AI training. See LICENSE; parts of others: THIRD_PARTY.md
+// Onylith (c) 2026. Source-available, not open source: PolyForm Noncommercial 1.0.0, or PolyForm Internal Use 1.0.0. See LICENSE; parts of others: THIRD_PARTY.md
 // Except the parts of others that THIRD_PARTY.md names: those stay under their own licence.
 // Matrix products for prompts: one weight decode serves 128 (or 64) tokens, where `mm` in kernels.metal decodes once per 32.
 // The multiplication itself is Apple's matmul2d from the Metal shading library (macOS 26, Metal 4); the weight format is ours.

@@ -1,4 +1,4 @@
-# Onylith (c) 2026. Source-available, NOT open source: no copying into other work, no AI training. See LICENSE; parts of others: THIRD_PARTY.md
+# Onylith (c) 2026. Source-available, not open source: PolyForm Noncommercial 1.0.0, or PolyForm Internal Use 1.0.0. See LICENSE; parts of others: THIRD_PARTY.md
 """A new conversation with the same system prompt must not read it again, and must get the same answer as without the saved copy: test_head.py MODEL_DIR"""
 import http.client, json, shutil, subprocess, sys, time
 from pathlib import Path

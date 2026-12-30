@@ -1,4 +1,4 @@
-// Onylith (c) 2026. Source-available, NOT open source: no copying into other work, no AI training. See LICENSE; parts of others: THIRD_PARTY.md
+// Onylith (c) 2026. Source-available, not open source: PolyForm Noncommercial 1.0.0, or PolyForm Internal Use 1.0.0. See LICENSE; parts of others: THIRD_PARTY.md
 // Except the parts of others that THIRD_PARTY.md names: those stay under their own licence.
 // Turns 16-bit (bf16) weights into 4-bit or 8-bit codes with one half-precision scale per 32 weights.
 // Google's QAT weights already sit on a 4-bit grid: requant4 first looks for that exact grid, and only

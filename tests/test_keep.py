@@ -1,4 +1,4 @@
-# Onylith (c) 2026. Source-available, NOT open source: no copying into other work, no AI training. See LICENSE; parts of others: THIRD_PARTY.md
+# Onylith (c) 2026. Source-available, not open source: PolyForm Noncommercial 1.0.0, or PolyForm Internal Use 1.0.0. See LICENSE; parts of others: THIRD_PARTY.md
 """System prompts stay in the store when one-off prompts fill it; the answers stay the same.  test_keep.py [ENGINE FOLDER]"""
 import json, os, shutil, struct, subprocess, sys, time, urllib.request
 E = sys.argv[1] if len(sys.argv) > 1 else "."; PORT = 8391; M = os.environ.get("MODEL", "models/own/qwen4-unbound"); BAD = 0

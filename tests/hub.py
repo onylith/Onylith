@@ -1,4 +1,4 @@
-# Onylith (c) 2026. Source-available, NOT open source: no copying into other work, no AI training. See LICENSE; parts of others: THIRD_PARTY.md
+# Onylith (c) 2026. Source-available, not open source: PolyForm Noncommercial 1.0.0, or PolyForm Internal Use 1.0.0. See LICENSE; parts of others: THIRD_PARTY.md
 """A small server that behaves like Hugging Face, and badly on request; for the tests of the app (app/Checks.swift). Prints its port and then the list of files.
 /set?cut=2&error=1...: how it misbehaves; /asked: what was asked for since the last /set."""
 import hashlib, http.server, json, random, sys, time, urllib.parse

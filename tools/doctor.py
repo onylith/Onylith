@@ -1,4 +1,4 @@
-# Onylith (c) 2026. Source-available, NOT open source: no copying into other work, no AI training. See LICENSE; parts of others: THIRD_PARTY.md
+# Onylith (c) 2026. Source-available, not open source: PolyForm Noncommercial 1.0.0, or PolyForm Internal Use 1.0.0. See LICENSE; parts of others: THIRD_PARTY.md
 """./onylith doctor [--full]: looks whether everything Onylith needs is in order, and says what to do when it is not. Standard library only, Python 3.9 or newer.
 It only looks: it changes nothing, starts nothing, stops nothing and sends nothing. The output names busy and crashing programs and the models, and those names can say something about the user: whoever posts it in public should read it first.
 Every check gives (level, what, advice). Levels: "good", "note" (it works, but slower or not for long) and "wrong" (it will not work)."""
@@ -123,6 +123,7 @@ def speed(own):
         v = got / (time.time() - t) / GB
     except OSError as e: return "wrong", f"The disk gives errors while reading ({e.strerror})", "Make a backup, and check the disk with Disk Utility."
     finally: os.close(fd)
+    if v > 15: return "good", "The speed of the disk was not measured: the model is still in the memory of macOS", ""      # no disk in a Mac is that fast
     s = f"The disk with the models reads {v:.1f} GB per second"
     if v < 0.6: return "note", s, "That is slow. Models that work from the disk (Qwen4, Gemma, Mistral) will be slow too. Put them on the internal disk or on a fast external SSD (Thunderbolt or USB4)."
     if v < 1.8: return "note", s, "Models that work from the disk will write slower than on a newer Mac. An external disk or another busy program can be the cause."
@@ -131,6 +132,7 @@ def room(own):
     free = shutil.disk_usage(R).free; there = shutil.disk_usage(own if own.is_dir() else R).free; s = f"Free on the disk: {gb(free)}" + (f", and {gb(there)} on the disk with the models" if abs(free - there) > 1e8 else ""); none = not [d for d in models(own) if (d / "index.json").exists()]
     if free < 4e9: return "note", s, "Too little to save prompts, so Onylith has to read everything again after a restart. Make room."
     if none and there < 37e9: return "note", s, f"Qwen4 needs about 37 GB while you download it. Free up another {gb(37e9 - there)} first."
+    if free < 7.5e9 and (own / "qwen4-unbound/index.json").exists(): return "note", s, "Not enough to save a very long chat of Qwen4 (up to 3.6 GB, and 3 GB stay free): it would be read again after a pause or a restart, which can take half an hour."
     if there < 10e9: return "note", s, "Enough to work, but not for another model."
     return "good", s, ""
 def unfinished(own):
@@ -163,8 +165,10 @@ def run(full=False, own=None, show=print):
     show(f"\n{B}Onylith{X}"); [one(f) for f in (engine, running, port)]; one(room, own); one(unfinished, own)
     show(f"\n{B}Models{X}"); m = models(own)
     if not [d for d in m if not d.name.endswith(("-draft", "-flash"))]: one(lambda: ("wrong", "There is no model yet", "Get one with: ./onylith get qwen4 (31.8 GB)"))
+    try: fast = speed(own)      # before everything is read: macOS keeps what was read in memory, and then that would be measured
+    except Exception as e: fast = "note", f"The speed of the disk could not be measured ({type(e).__name__})", ""
     for d in m: one(model, d, own, full, say)
-    one(speed, own)
+    one(lambda: fast)
     show("\n" + (f"{B}{seen['wrong']} thing{'s' if seen['wrong'] > 1 else ''} to repair.{X}" if seen["wrong"] else f"{B}Nothing is broken{X}" + (f"; {seen['note']} note{'s' if seen['note'] > 1 else ''} above can make it faster or safer." if seen["note"] else ".")) + ("" if full else "\nTo read every model file completely: ./onylith doctor --full")); return 1 if seen["wrong"] else 0
 def main(*a):
     if [x for x in a if x != "--full"]: print("Use: ./onylith doctor [--full]"); return 2

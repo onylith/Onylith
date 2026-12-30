@@ -1,4 +1,4 @@
-// Onylith (c) 2026. Source-available, NOT open source: no copying into other work, no AI training. See LICENSE; parts of others: THIRD_PARTY.md
+// Onylith (c) 2026. Source-available, not open source: PolyForm Noncommercial 1.0.0, or PolyForm Internal Use 1.0.0. See LICENSE; parts of others: THIRD_PARTY.md
 // src/stats.h alone: no torn snapshot with readers at full speed, the cost of a hook, and the two texts with a hostile model name.  test_stats WRITES
 #include "../src/stats.h"
 #include <cstdlib>

@@ -15,10 +15,10 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/onylith/Onylith/releases/latest"><img src="https://img.shields.io/badge/download-1.1.0-0d6b66" alt="Download version 1.1.0"></a>
+  <a href="https://github.com/onylith/Onylith/releases/latest"><img src="https://img.shields.io/badge/download-1.2.0-0d6b66" alt="Download version 1.2.0"></a>
   <a href="#hardware"><img src="https://img.shields.io/badge/Mac-M2_or_newer-555" alt="For a Mac with an M2 chip or newer"></a>
   <a href="#hardware"><img src="https://img.shields.io/badge/macOS-26_or_newer-555" alt="macOS 26 or newer"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/licence-source--available-555" alt="Source-available licence"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/licence-PolyForm%20Noncommercial-555" alt="PolyForm Noncommercial licence"></a>
 </p>
 
 **Free to use, and everything stays on your Mac.** Onylith keeps the parts of a model that are needed in memory and reads the rest from the SSD while the model works. That is how Qwen4 35B (31.6 GB) runs on an iMac with 16 GB of memory. You do not have to sign up anywhere.
@@ -75,7 +75,7 @@ Fits in memory completely, so it does not need the SSD while it works.
 | --- | --- |
 | Get it | [convert it yourself](docs/MODELS.md#minicpm5-15b), about 30 GB to download |
 
-Weak at Dutch and math. Not tested on versions 1.0.0 and 1.1.0.
+Weak at Dutch and math. Not tested on versions 1.0.0 to 1.2.0.
 
 </details>
 
@@ -90,7 +90,7 @@ Weak at Dutch and math. Not tested on versions 1.0.0 and 1.1.0.
 
 [Files on Hugging Face](https://huggingface.co/onylith/Mistral-5-Nano-95B-A7B-Unbound-Onylith) · made from [Mistral-5-Nano-95B-A7B-Unbound by nokeep](https://huggingface.co/nokeepai/Mistral-5-Nano-95B-A7B-Unbound) · its [license](licences/Mistral-5-Ecosystem-Open-Weight.md) has conditions for companies
 
-The largest and the slowest. Only partly tested on version 1.0.0, and not on 1.1.0.
+The largest and the slowest. Only partly tested on version 1.0.0, and not on 1.1.0 and 1.2.0.
 
 </details>
 
@@ -108,7 +108,7 @@ This installs the app and the command `onylith`. It asks for no password and che
 
 ### Desktop app
 
-Open Onylith from Applications and press Download to get Qwen4 (31.8 GB). Then start asking. Rather not use the Terminal? [Download the app](https://github.com/onylith/Onylith/releases/latest) as `Onylith-1.1.0.dmg` and [open it like this](docs/INSTALL.md#the-app).
+Open Onylith from Applications and press Download to get Qwen4 (31.8 GB). Then start asking. Rather not use the Terminal? [Download the app](https://github.com/onylith/Onylith/releases/latest) as `Onylith-1.2.0.dmg` and [open it like this](docs/INSTALL.md#the-app).
 
 <p align="center">
   <picture>
@@ -170,6 +170,8 @@ Tokens per second on that iMac. A token is about three quarters of a word.
 | **Ornith 1.5 9B** | 53 | 231 |
 | **Mistral 5 Nano 95B** (trial, fast mode) | 22 | 143 |
 
+**Long texts:** Qwen4 holds up to 500,000 tokens, about 370,000 words. Reading 474,529 tokens took 25 minutes, once; the next question began after 1.4 to 2 seconds. It found all ten hidden codes and wrote about 38 tokens per second.
+
 Writing is the average over six kinds of text. It depends a lot on the text: Qwen4 did 35 on Dutch and 86 on converting notes. [All figures and how they were measured](docs/BENCHMARKS.md).
 
 ## Tools
@@ -190,13 +192,14 @@ Onylith is made by one person, on one iMac with 16 GB. If it is useful to you, y
 
 ## Licence
 
-Onylith is free to use, at home and at work. The source code is public, so that everyone can check what the program does. **It is not open source: you may not copy the code into other work.** The full terms are in [LICENSE](LICENSE). In short:
+The source code is public: you may read, use, change and share it, but **not commercially**. That makes it source-available, not open source. You choose which of two standard licences you follow:
 
-| Allowed | Not allowed without permission |
-| --- | --- |
-| reading, downloading, building and using it | copying code into another project |
-| looking for faults and reporting them | publishing it again, selling it or offering it as a service |
-| proposing an improvement | training AI models on it, or having an AI agent copy or re-create the code |
+| Licence | For whom | In short |
+| --- | --- | --- |
+| [PolyForm Noncommercial 1.0.0](LICENSE) | everyone | use, change and share it for anything that is not commercial, with the licence and the notice |
+| [PolyForm Internal Use 1.0.0](LICENSE-INTERNAL-USE.md) | companies | use and change it for your own internal work; do not pass it on |
+
+Selling it, or making it part of a commercial product or service, needs permission: [open an issue](https://github.com/onylith/Onylith/issues). What you write or make with Onylith is yours.
 
 What comes from others is listed in [THIRD_PARTY.md](THIRD_PARTY.md); the licence texts are in `licences/`. The models have their own licences. Three of them were edited by [nokeep](https://nokeep.ai): Qwen4-35B-A3B-Unbound by nokeep, MiniCPM5-15B-A2.5B-Unbound by nokeep and Mistral-5-Nano-95B-A7B-Unbound by nokeep.
 
