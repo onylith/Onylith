@@ -1,0 +1,173 @@
+{
+  "version": "0.4.0",
+  "timestamp": "2026-12-30 17:26:18Z",
+  "latency_mode": "api",
+  "latency_ms": 10.186985445519289,
+  "model": "onylith/qwen4-35b-a3b",
+  "prefix_caching_enabled": true,
+  "max_concurrency": 1,
+  "benchmarks": [
+    {
+      "concurrency": 1,
+      "context_size": 65536,
+      "prompt_size": 2048,
+      "response_size": 256,
+      "is_context_prefill_phase": true,
+      "pp_throughput": {
+        "mean": 702995.8469095745,
+        "std": 48181.01682039141,
+        "values": [
+          654814.8300891831,
+          751176.8637299659
+        ]
+      },
+      "pp_req_throughput": {
+        "mean": 702995.8469095745,
+        "std": 48181.01682039141,
+        "values": [
+          654814.8300891831,
+          751176.8637299659
+        ]
+      },
+      "tg_throughput": {
+        "mean": 31.591452602433954,
+        "std": 0.6155940314423329,
+        "values": [
+          32.20704663387629,
+          30.975858570991623
+        ]
+      },
+      "tg_req_throughput": {
+        "mean": 31.591452602433954,
+        "std": 0.6155940314423329,
+        "values": [
+          32.20704663387629,
+          30.975858570991623
+        ]
+      },
+      "peak_throughput": {
+        "mean": 32.0,
+        "std": 1.0,
+        "values": [
+          33.0,
+          31.0
+        ]
+      },
+      "peak_req_throughput": {
+        "mean": 32.0,
+        "std": 1.0,
+        "values": [
+          33.0,
+          31.0
+        ]
+      },
+      "ttfr": {
+        "mean": 103.852259228006,
+        "std": 6.419508950784802,
+        "values": [
+          110.27176817879081,
+          97.4327502772212
+        ]
+      },
+      "est_ppt": {
+        "mean": 93.66527378248672,
+        "std": 6.419508950784802,
+        "values": [
+          100.08478273327152,
+          87.24576483170192
+        ]
+      },
+      "e2e_ttft": {
+        "mean": 185177.60316911153,
+        "std": 115.56888720951974,
+        "values": [
+          185293.17205632105,
+          185062.03428190202
+        ]
+      },
+      "throughput_over_time": null,
+      "requests_throughput_over_time": null
+    },
+    {
+      "concurrency": 1,
+      "context_size": 65536,
+      "prompt_size": 2048,
+      "response_size": 256,
+      "is_context_prefill_phase": false,
+      "pp_throughput": {
+        "mean": 24130.68926968581,
+        "std": 1801.3337960564168,
+        "values": [
+          25932.023065742225,
+          22329.35547362939
+        ]
+      },
+      "pp_req_throughput": {
+        "mean": 24130.68926968581,
+        "std": 1801.3337960564168,
+        "values": [
+          25932.023065742225,
+          22329.35547362939
+        ]
+      },
+      "tg_throughput": {
+        "mean": 33.44259490828508,
+        "std": 0.5413394667560851,
+        "values": [
+          33.983934375041166,
+          32.901255441528996
+        ]
+      },
+      "tg_req_throughput": {
+        "mean": 33.44259490828508,
+        "std": 0.5413394667560851,
+        "values": [
+          33.983934375041166,
+          32.901255441528996
+        ]
+      },
+      "peak_throughput": {
+        "mean": 33.5,
+        "std": 0.5,
+        "values": [
+          34.0,
+          33.0
+        ]
+      },
+      "peak_req_throughput": {
+        "mean": 33.5,
+        "std": 0.5,
+        "values": [
+          34.0,
+          33.0
+        ]
+      },
+      "ttfr": {
+        "mean": 95.53375607356429,
+        "std": 6.37105805799365,
+        "values": [
+          89.16269801557064,
+          101.90481413155794
+        ]
+      },
+      "est_ppt": {
+        "mean": 85.34677062804501,
+        "std": 6.37105805799365,
+        "values": [
+          78.97571257005136,
+          91.71782868603866
+        ]
+      },
+      "e2e_ttft": {
+        "mean": 6551.915198564529,
+        "std": 15.642834827303886,
+        "values": [
+          6536.2723637372255,
+          6567.558033391833
+        ]
+      },
+      "throughput_over_time": null,
+      "requests_throughput_over_time": null
+    }
+  ]
+}

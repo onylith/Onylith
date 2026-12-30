@@ -27,6 +27,13 @@ import UniformTypeIdentifiers
     /// The engine keeps 3 GB of the disk free and a full chat is 3.6 GB: with less than this it may not be able to save what it read, so do not promise it.
     nonisolated static var roomToSave: Bool { var fs = statfs(); return statfs(Place.home.path, &fs) != 0 || Double(fs.f_bavail) * Double(fs.f_bsize) > 7e9 }
     private var readingSpeed: [String: Double] = [:]     // tokens per second, per model
+    /// Qwen4 is told in its very first line whether it may think. After a switch nothing that was read fits any more, and the whole chat is read again. How many seconds that takes, when it is long enough to say so. The other models hold too little for it to matter.
+    static func readsAgain(_ c: Conversation, model: ModelInfo, speed: Double?, bytesPerToken k: Double?) -> Double? {
+        guard model.id.hasPrefix("qwen4"), let was = c.readThinking, was != c.thinking, c.messages.last(where: { $0.role == .assistant })?.model == model.name else { return nil }
+        let bytes = c.messages.reduce(0) { $0 + $1.text.utf8.count + $1.files.reduce(0) { $0 + $1.text.utf8.count } }, s = min(Double(bytes) / (k ?? 4), Double(Limits.context(model.id))) / (speed ?? 300); return s < 60 ? nil : s
+    }
+    static func readsAgainText(_ s: Double, thinking: Bool) -> String { let m = max(1, Int((s / 60).rounded())); return "Thinking is now \(thinking ? "on" : "off"). For your next question the model probably has to read this whole chat again: about \(m) minute\(m == 1 ? "" : "s"). Click Think again to avoid that." }
+    func readsAgain(_ c: Conversation) -> String? { model.flatMap { m in Self.readsAgain(c, model: m, speed: readingSpeed[m.id], bytesPerToken: bytesPerToken["\(c.id) \(m.id)"]) }.map { Self.readsAgainText($0, thinking: c.thinking) } }
 
     struct Draft: Equatable { var text = ""; var files: [Attachment] = []; var isEmpty: Bool { files.isEmpty && text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty } }
     @Published private(set) var reading: [UUID: Int] = [:]                 // documents being read, per conversation
@@ -235,6 +242,7 @@ import UniformTypeIdentifiers
                 else { end = .failed; try? await Task.sleep(nanoseconds: 200_000_000); if case .failed(let why) = engine.state { problem = why } else { problem = (error as? LocalizedError)?.errorDescription ?? "Something went wrong: \(error.localizedDescription)" } }
             }
             if Task.isCancelled { end = .stopped }
+            if figures != nil || !live.message.text.isEmpty || !live.message.thought.isEmpty { if let i = chats.firstIndex(where: { $0.id == id }) { chats[i].readThinking = c.thinking } }      // it wrote, so it had read everything; finish() saves it
             finish(id, m, options, figures, end ?? .done, problem)
         }
     }

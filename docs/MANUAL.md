@@ -30,7 +30,7 @@ You stop a server with `q` or Ctrl+C.
 
 | During the chat | What it does |
 |---|---|
-| `/think` | thinking on or off; the model then thinks first and answers later, but often better |
+| `/think` | thinking on or off; the model then thinks first and answers later, but often better. In a long chat with Qwen4, switching means that it reads the whole chat again; you then see how long that takes |
 | `/new` | start an empty chat |
 | `/model` | choose another model |
 | `/stop` | quit |

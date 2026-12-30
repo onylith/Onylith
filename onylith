@@ -65,17 +65,20 @@ class Server:
         except KeyboardInterrupt: c.close(); print(f"{D} [stopped]{X}", end="")
         c.close(); n = usage.get("completion_tokens", 0); return text, {"first": first - t0, "tps": (n - 1) / (last - first) if n > 1 and last > first else 0, "n": n, "prompt": usage.get("prompt_tokens", 0), "kept": timings.get("cache_n", 0), "read": timings.get("prompt_ms", 0) / 1e3}
 def line(s, i): new = i["prompt"] - i["kept"]; return f"{D}read {new} tokens ({i['kept']} remembered) in {num(i['read'], 2)} s | wrote {i['n']} tokens at {X}{G}{num(i['tps'])} per second{X}{D} | memory {num(s.memory())} GB{X}"
+def again(d, tokens):
+    """Qwen4 is told in its first line whether it may think: after a switch it has to read the whole chat again. Said when that takes a minute or more (about 300 tokens a second)."""
+    n = round(tokens / 300 / 60); return f"For your next question the model probably has to read this whole chat again: about {n} minute{'s' * (n != 1)}. Type /think again to avoid that." if d.name.startswith("qwen4") and tokens >= 18000 else ""
 def chat(name=None):
-    print(f"{B}Onylith{X}"); d = pick(name); print("Loading...", end="", flush=True); s = Server(d); print(f"\rReady in {num(s.ready)} s. Type your question. {D}/think = thinking on or off, /new = empty chat, /model = another model, /stop{X}" + (f"\n{s.slow}" if s.slow else "")); think, m = False, []
+    print(f"{B}Onylith{X}"); d = pick(name); print("Loading...", end="", flush=True); s = Server(d); print(f"\rReady in {num(s.ready)} s. Type your question. {D}/think = thinking on or off, /new = empty chat, /model = another model, /stop{X}" + (f"\n{s.slow}" if s.slow else "")); think, m = False, []; read, long = None, 0      # read: was thinking on when this chat was last read; long: its tokens
     try:
         while True:
             try: q = input(f"\n{B}You:{X} ").strip()
             except EOFError: return
             if not q: continue
             if q in ("/stop", "/exit", "/quit"): return
-            if q == "/new": m = []; print("Empty chat."); continue
-            if q == "/think": think = not think; print("Thinking is", "on." if think else "off."); continue
-            if q == "/model": s.stop(); d = pick(); s = Server(d); m = []; print(f"Ready in {num(s.ready)} s." + (f"\n{s.slow}" if s.slow else "")); continue
+            if q == "/new": m = []; long = 0; print("Empty chat."); continue
+            if q == "/think": think = not think; print("Thinking is", "on." if think else "off.", again(d, long) if think != read else ""); continue
+            if q == "/model": s.stop(); d = pick(); s = Server(d); m = []; long = 0; print(f"Ready in {num(s.ready)} s." + (f"\n{s.slow}" if s.slow else "")); continue
             was = [False]
             def show(a, th):
                 if th: print(D + th + X, end="", flush=True); was[0] = True
@@ -83,7 +86,7 @@ def chat(name=None):
             m.append({"role": "user", "content": q}); print()
             try: text, i = s.ask(m, show, chat_template_kwargs={"enable_thinking": think})
             except RuntimeError as e: print("That did not work:", e); m.pop(); continue
-            print("\n" + (line(s, i) if i["n"] else "")); m.append({"role": "assistant", "content": text})
+            print("\n" + (line(s, i) if i["n"] else "")); m.append({"role": "assistant", "content": text}); read, long = (think, i["prompt"] + i["n"]) if i["n"] else (read, long)
     finally: s.stop()
 AGENTS = 40960      # context for agent programs: ARTEX shortens a conversation only from 32,000 tokens on; costs Qwen4 about 10% of its speed
 def secret():

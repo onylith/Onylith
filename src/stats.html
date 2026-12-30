@@ -18,7 +18,7 @@ p{margin:0 0 8px}.soft{color:var(--soft)}.small{font-size:13px}#state{margin-lef
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}@media (max-width:760px){.grid{grid-template-columns:1fr}}
 section,details.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;contain:content;min-width:0}details.card{margin-top:12px}
 select{max-width:100%}summary{cursor:pointer;font-weight:600;min-height:28px}summary:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
-#speed{font-size:54px;font-weight:650;line-height:1.05;letter-spacing:-.02em}#speed.old{color:var(--soft)}
+.two{display:flex;gap:28px;align-items:flex-end}.two>div{min-width:0}.two h3{margin:0;font-weight:600;color:var(--soft)}.big{font-size:32px;font-weight:650;line-height:1.05;letter-spacing:-.02em}.two:not(.reads) #speed,.two.reads #rspeed{font-size:54px}.big.old{color:var(--soft)}
 button,input,select{font:inherit;color:inherit}button,select{min-height:40px;padding:0 14px;border:1px solid var(--line);border-radius:8px;background:var(--card);cursor:pointer}input[type=password]{min-height:40px;padding:0 10px;border:1px solid var(--soft);border-radius:8px;background:var(--card);width:min(320px,100%)}
 #phase{font-size:22px;font-weight:600;line-height:1.25}.steps{display:flex;flex-wrap:wrap;gap:4px 8px;margin:8px 0;padding:0;list-style:none;color:var(--soft);font-size:13px}.steps li+li::before{content:"\203A";display:inline-block;margin-right:8px}.steps li[aria-current]{color:var(--ink);font-weight:700;text-decoration:underline;text-underline-offset:4px}
 .track{height:12px;background:var(--fill);border-radius:4px;overflow:hidden}.track>i{display:block;height:100%;width:0;background:var(--blue);border-radius:0 4px 4px 0}
@@ -40,7 +40,7 @@ fieldset{border:0;padding:0;margin:16px 0 0;display:flex;flex-wrap:wrap;gap:4px 
 <p id="again" class="small" hidden></p>
 <section id="notice" hidden><p id="noticeText"></p><form id="keyForm" hidden><label for="key" data-t="keyLabel">Key of the engine</label><br><input id="key" type="password" autocomplete="off" spellcheck="false"> <button type="submit" data-t="openKey">Open</button></form></section>
 <div class="grid">
- <section aria-labelledby="h1"><h2 id="h1" data-t="h1">Speed</h2><div id="speed" class="old">&ndash;</div><div id="unit">tokens per second</div><p id="mean" class="soft small"></p>
+ <section aria-labelledby="h1"><h2 id="h1" data-t="h1">Speed</h2><div id="two" class="two"><div><h3 data-t="k_read">Reading</h3><div id="rspeed" class="big old">&ndash;</div></div><div><h3 data-t="k_write">Writing</h3><div id="speed" class="big old">&ndash;</div></div></div><div id="unit">tokens per second</div><p id="readNote" class="soft small"></p><p id="mean" class="soft small"></p>
   <svg id="chart" viewBox="0 0 600 96" preserveAspectRatio="none" role="img" aria-labelledby="chartText"><line class="rule" x1="0" x2="600" y1="95" y2="95"/><line class="rule" x1="0" x2="600" y1="4" y2="4"/><path id="path" class="plot" d=""/><line id="cross" class="at" y1="0" y2="96" x1="-9" x2="-9"/></svg>
   <div class="ends soft small"><span id="chartText">Last minute</span><span id="top"></span></div>
   <details id="lineTable" class="small"><summary data-t="asTable">Show as a table</summary><div class="wide"><table><thead><tr><th scope="col" data-t="ago">How long ago</th><th scope="col" data-t="perSec">Tokens per second</th></tr></thead><tbody id="lineRows"></tbody></table></div></details></section>
@@ -130,9 +130,11 @@ const LANGS = ["en", "nl", "fr", "it"], LOCALE = ["en-GB", "nl-BE", "fr-FR", "it
   "na": ["not available", "niet beschikbaar", "non disponible", "non disponibile"],
   "fast": [" (fast mode)", " (snelle stand)", " (mode rapide)", " (modalità veloce)"],
   "unit": ["tokens per second", "woorddelen per seconde (tokens/s)", "tokens par seconde", "token al secondo"],
+  "k_read": ["Reading", "Lezen", "Lecture", "Lettura"],
+  "k_write": ["Writing", "Schrijven", "Écriture", "Scrittura"],
+  "readNow": ["Reading now: {0} new tokens in {1} s", "Leest nu: {0} nieuwe woorddelen in {1} s", "Lecture en cours : {0} nouveaux tokens en {1} s", "Lettura in corso: {0} nuovi token in {1} s"],
+  "readLast": ["Last read: {0} new tokens in {1} s", "Laatst gelezen: {0} nieuwe woorddelen in {1} s", "Dernière lecture : {0} nouveaux tokens en {1} s", "Ultima lettura: {0} nuovi token in {1} s"],
   "lastS": [", last {0} seconds", ", laatste {0} seconden", ", {0} dernières secondes", ", ultimi {0} secondi"],
-  "thisA": [", this answer", ", dit antwoord", ", cette réponse", ", questa risposta"],
-  "lastA": [", last answer", ", laatste antwoord", ", dernière réponse", ", ultima risposta"],
   "ask": ["Ask a question and the speed appears here.", "Stel een vraag, dan zie je hier de snelheid.", "Posez une question et la vitesse s’affichera ici.", "Fai una domanda e qui vedrai la velocità."],
   "meanThis": ["This answer: {0} on average, {1} tokens", "Dit antwoord: {0} gemiddeld, {1} woorddelen", "Cette réponse : {0} en moyenne, {1} tokens", "Questa risposta: {0} in media, {1} token"],
   "meanLast": ["Last answer: {0} on average, {1} tokens", "Laatste antwoord: {0} gemiddeld, {1} woorddelen", "Dernière réponse : {0} en moyenne, {1} tokens", "Ultima risposta: {0} in media, {1} token"],
@@ -206,9 +208,12 @@ function draw(d, redo) {      // redo: the same figures again, in another langua
   const live = over(3), pace = live ? live.out / live.write_s : null, speed = work ? pace : null, ended = d.answers[0], shown = shownOf(d);
   if (!redo) line.push({t, v: step_ ? pace : null}); while (line.length && t - line[0].t > 60) line.shift();
   put("model", m.name + (m.fast ? L("fast") : ""));
-  const big = speed ?? (shown && shown.write_s > 0 && shown.out > 1 ? shown.out / shown.write_s : null); put("speed", big === null ? "\u2013" : num(big)); $("speed").className = speed === null ? "old" : "";
-  put("unit", L("unit") + (speed !== null ? L("lastS", live.s) : big !== null ? L(shown === now ? "thisA" : "lastA") : ""));
+  const big = speed ?? (shown && shown.write_s > 0 && shown.out > 1 ? shown.out / shown.write_s : null); put("speed", big === null ? "\u2013" : num(big)); $("speed").className = speed === null ? "big old" : "big";
+  put("unit", L("unit") + (speed !== null ? L("lastS", live.s) : ""));
   put("mean", !shown ? L("ask") : L(shown === now ? "meanThis" : "meanLast", shown.write_s > 0 ? num(shown.out / shown.write_s) : "\u2013", num(shown.out, 0))); chart();
+  // reading: what is new in this text so far, or else the last text that was read
+  const reads = now.phase === "reading", fresh = now.done - now.kept - now.from_disk, busyRead = reads && fresh > 0 && now.phase_s >= 1, from = busyRead ? {n: fresh, s: now.phase_s} : [now, ended].filter(a => a && a.read > 0 && a.read_s > 0).map(a => ({n: a.read, s: a.read_s}))[0];
+  $("two").className = reads ? "two reads" : "two"; put("rspeed", from ? num(from.n / from.s, 0) : "\u2013"); $("rspeed").className = busyRead ? "big" : "big old"; put("readNote", from ? L(busyRead ? "readNow" : "readLast", num(from.n, 0), num(from.s, from.s < 10 ? 1 : 0)) : "");
   // what it is doing
   put("phase", L(now.phase)); const step = now.phase === "tool" ? "writing" : now.phase === "preparing" ? "idle" : now.phase; for (const li of $("steps").children) { const on = li.dataset.p === step; if (on !== li.hasAttribute("aria-current")) on ? li.setAttribute("aria-current", "step") : li.removeAttribute("aria-current"); }
   const reading = now.phase === "reading"; show("progress", reading); if (reading) { const p = now.prompt ? now.done / now.prompt : 0; wideIn("readBar", p); $("readBar").setAttribute("aria-valuenow", Math.round(100 * p)); put("readText", L("readOf", num(now.done, 0), num(now.prompt, 0)) + (now.kept + now.from_disk ? L("keptOf", num(now.kept + now.from_disk, 0)) : "")); }
@@ -248,7 +253,7 @@ async function poll() {
     if (r.status === 404) { state(false, "st_off"); notice("n_off"); again(10000); busy = false; return; }
     if (!r.ok) throw new Error(r.status); const d = await r.json(); if (d.v !== 1) { state(false, "st_version"); notice("n_version"); busy = false; return; }
     fails = 0; state(true, demo ? "st_demo" : "st_ok"); notice(""); const id = d.started + ":" + (d.answers[0] ? d.answers[0].id : 0); snap = d; const calm = d.now.phase === "idle"; if (rate || last !== id || (calm && !settled)) { draw(d); settled = calm; } last = id;      /* "only after an answer": once at its end, and once more when the engine has come to rest */ if (rate === 1 && d.now.phase !== "idle") wait = 1000;
-  } catch (e) { fails++; wait = [2000, 5000, 10000][Math.min(fails, 3) - 1]; state(false, "st_gone"); notice("n_gone"); $("speed").className = "old"; }
+  } catch (e) { fails++; wait = [2000, 5000, 10000][Math.min(fails, 3) - 1]; state(false, "st_gone"); notice("n_gone"); $("speed").className = $("rspeed").className = "big old"; }
   busy = false; if (mine === turn) again(wait);
 }
 document.addEventListener("visibilitychange", () => { clearTimeout(timer); if (!document.hidden) { seen = []; poll(); } });
@@ -270,7 +275,7 @@ if (kind) { let n = 0; const born = 1.79e9, W = (out, s, x = {}) => ({out, thoug
   demo = () => { if (kind === "gone") throw new Error("gone"); n++; const mis = kind === "mistral", dense = kind === "dense", v = mis ? 21 : 48, work = !["rest", "empty"].includes(kind), out = kind === "reading" ? 0 : n * v + 14 * Math.sin(n / 2) | 0, x = mis ? {skipped: out * 90, thought: 100} : dense ? {ssd_wait_s: 0, ssd_wait_all_s: 0} : kind === "thinking" ? {thought: out} : {};
     const old = kind === "empty" ? [] : [["stop", 420], ["cancelled", 31], ["length", 512], ["tool_calls", 64]].map(([end, o], i) => ({id: 9 - i, at: born + 5000 - 300 * i, prompt: 4116, queued_s: 0, first_s: .8, answer_s: i === 1 ? 0 : mis ? 11 : .9, ...R(212, 3904), ...W(o, o / (v - i), mis ? {skipped: o * 90} : dense ? {ssd_wait_s: 0, ssd_wait_all_s: 0} : {}), end}));
     return {v: 1, started: born, model: {name: mis ? "mistral5-nano-95b" : dense ? "ornith-9b" : "<b>qwen4</b>-35b-a3b", guesser: "x", fast: mis, experts: !dense, streams: !dense, guesses: true, layers: 40, expert_layers: mis ? 28 : 40, per_layer: mis ? 512 : 256, per_word: mis ? 10 : 8, slots: mis ? 3100 : 4780, ctx: 16384, expert_bytes: 1},
-      now: {phase: {reading: "reading", thinking: "thinking", rest: "idle", empty: "idle"}[kind] || "writing", phase_s: n, open: work ? 1 : 0, waiting: kind === "reading" ? 1 : 0, done: Math.min(4116, n * 300), id: 10, at: born, prompt: 4116, queued_s: 0, first_s: kind === "reading" ? 0 : .8, answer_s: ["reading", "thinking"].includes(kind) ? 0 : mis ? 11 : .8, ...R(212, 3904), ...W(out, n, x)}, total: {answers: 10, refused: 0, ...R(900), ...W(9000 + out, 200 + n, x)}, machine: {footprint: 1.2e10, gpu: 11.7e9, gpu_limit: 12.71e9, swap: 7.7e8, thermal: kind === "reading" ? 2 : 0}, answers: old}; };
+      now: {phase: {reading: "reading", thinking: "thinking", rest: "idle", empty: "idle"}[kind] || "writing", phase_s: kind === "reading" ? n * .9 : n, open: work ? 1 : 0, waiting: kind === "reading" ? 1 : 0, done: kind === "reading" ? Math.min(4116, 1024 + n * 300) : 4116, id: 10, at: born, prompt: 4116, queued_s: 0, first_s: kind === "reading" ? 0 : .8, answer_s: ["reading", "thinking"].includes(kind) ? 0 : mis ? 11 : .8, ...(kind === "reading" ? R(0, 1024) : R(212, 3904)), ...W(out, n, x)}, total: {answers: 10, refused: 0, ...R(900), ...W(9000 + out, 200 + n, x)}, machine: {footprint: 1.2e10, gpu: 11.7e9, gpu_limit: 12.71e9, swap: 7.7e8, thermal: kind === "reading" ? 2 : 0}, answers: old}; };
   if (kind === "key") { demo = null; state(false, "st_key"); notice("n_key", true); } else if (kind === "rest" || kind === "mistral") { $("inner").open = $("past").open = true; } }
 if (kind !== "key") poll();
 </script>

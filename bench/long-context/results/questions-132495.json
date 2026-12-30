@@ -1,0 +1,299 @@
+{
+ "name": "middle",
+ "tokens": 132495,
+ "think": false,
+ "depth": [
+  0.0096,
+  0.0311,
+  0.0569,
+  0.0697,
+  0.0902,
+  0.1114,
+  0.1249,
+  0.15,
+  0.1719,
+  0.1951,
+  0.2034,
+  0.2268,
+  0.2441,
+  0.276,
+  0.2929,
+  0.3033,
+  0.3379,
+  0.3588,
+  0.3733,
+  0.3925,
+  0.4046,
+  0.4223,
+  0.4503,
+  0.4628,
+  0.4851,
+  0.5062,
+  0.5235,
+  0.5508,
+  0.5688,
+  0.5952,
+  0.6109,
+  0.633,
+  0.6505,
+  0.6728,
+  0.6902,
+  0.7075,
+  0.7385,
+  0.7588,
+  0.7764,
+  0.7936,
+  0.8078,
+  0.8258,
+  0.8474,
+  0.8641,
+  0.8953,
+  0.9087,
+  0.9359,
+  0.9495,
+  0.9779,
+  0.9957
+ ],
+ "answers": [
+  {
+   "id": "A1",
+   "ok": true,
+   "q": "How many kilograms does the bell of the chapel in Tollmere weigh?",
+   "a": "The bell of the chapel in Tollmere weighs 743 kilograms.",
+   "thought": "",
+   "s": 2.1192259788513184
+  },
+  {
+   "id": "A2",
+   "ok": true,
+   "q": "Who was the first director of the Ostrevant Institute?",
+   "a": "Halvard Quillfeather was the first director of the Ostrevant Institute.",
+   "thought": "",
+   "s": 1.3192193508148193
+  },
+  {
+   "id": "A3",
+   "ok": true,
+   "q": "From which pier does the night ferry to Skellan Reach leave?",
+   "a": "The night ferry to Skellan Reach leaves from pier 14.",
+   "thought": "",
+   "s": 0.9963064193725586
+  },
+  {
+   "id": "A4",
+   "ok": true,
+   "q": "How many grams of caraway seed does the recipe for Vennish barley bread call for?",
+   "a": "35 grams of caraway seed.",
+   "thought": "",
+   "s": 0.9890279769897461
+  },
+  {
+   "id": "A5",
+   "ok": true,
+   "q": "Which rowing club won the Dunmorrow Cup of 1962?",
+   "a": "The Kestrel Nine rowing club won the Dunmorrow Cup of 1962.",
+   "thought": "",
+   "s": 1.3253464698791504
+  },
+  {
+   "id": "A6",
+   "ok": true,
+   "q": "In which room is the archive of the Pellworth family kept?",
+   "a": "Room 3B of the town hall of Eskerby.",
+   "thought": "",
+   "s": 1.329820156097412
+  },
+  {
+   "id": "B1",
+   "ok": true,
+   "q": "Which inhabitant of Eskerby is a vegan?",
+   "a": "Ilsabet Corriveau, who lives in Eskerby, has not eaten meat, fish, eggs, cheese or honey since her nineteenth birthday.",
+   "thought": "",
+   "s": 1.6720449924468994
+  },
+  {
+   "id": "B2",
+   "ok": false,
+   "q": "Which person who was born in Eskerby now lives in Dresden?",
+   "a": "NOT IN THE TEXT.",
+   "thought": "",
+   "s": 0.8078761100769043
+  },
+  {
+   "id": "B3",
+   "ok": true,
+   "q": "Which inhabitant of Eskerby is deaf?",
+   "a": "Maudeline Ferrasco of Eskerby has not been able to hear anything since the explosion, in neither her left nor her right ear.",
+   "thought": "",
+   "s": 1.422060251235962
+  },
+  {
+   "id": "B4",
+   "ok": true,
+   "q": "Which inhabitant of Eskerby is diabetic?",
+   "a": "Casimir Oldenroyd of Eskerby is the diabetic, as he measures his blood sugar every evening and injects himself with insulin.",
+   "thought": "",
+   "s": 1.6585700511932373
+  },
+  {
+   "id": "B5",
+   "ok": true,
+   "q": "Which inhabitant of Eskerby has climbed Kilimanjaro?",
+   "a": "Bastiaan Holloway-Reet of Eskerby has stood on the top of the highest mountain of Africa twice.",
+   "thought": "",
+   "s": 1.5047028064727783
+  },
+  {
+   "id": "B6",
+   "ok": true,
+   "q": "Which inhabitant of Eskerby is a beekeeper?",
+   "a": "Perpetua Lindqvane, who looks after the hives behind the church and sells what her insects make.",
+   "thought": "",
+   "s": 1.4545619487762451
+  },
+  {
+   "id": "C1",
+   "ok": true,
+   "q": "In which village did the only pupil of the clockmaker Anselm Drury-Voss open a workshop?",
+   "a": "Nerys Falkenrath, the clockmaker Anselm Drury-Voss's only pupil, opened her own workshop in the village of Hollin Ferry.",
+   "thought": "",
+   "s": 1.6614301204681396
+  },
+  {
+   "id": "C2",
+   "ok": true,
+   "q": "In which trade did the owner of the collection that holds the painting 'Winter at Low Quay' make his fortune?",
+   "a": "He made his fortune in the nutmeg trade.",
+   "thought": "",
+   "s": 1.0611398220062256
+  },
+  {
+   "id": "C3",
+   "ok": true,
+   "q": "How many metres high is the south tower of Castle Brennick?",
+   "a": "The south tower of Castle Brennick is 24 metres high.",
+   "thought": "",
+   "s": 1.1362805366516113
+  },
+  {
+   "id": "C4",
+   "ok": true,
+   "q": "Put the bridges at Orrin, Mossgate and Calder Vane in order of building time, the shortest first.",
+   "a": "Calder Vane (19 months), Mossgate (33 months), Orrin (26 months) \u2014 shortest first: Calder Vane, Orrin, Mossgate.",
+   "thought": "",
+   "s": 1.7497107982635498
+  },
+  {
+   "id": "C5",
+   "ok": false,
+   "q": "In which year did the yard close where the ship of Captain Isolde Marrack was built?",
+   "a": "1924 \u2014 the yard of Port Sorrel, where the Grey Petrel was built, closed its gates for good that year.",
+   "thought": "",
+   "s": 1.789125919342041
+  },
+  {
+   "id": "C6",
+   "ok": true,
+   "q": "How many pupils do the schools of Eskerby, Tollmere and Hollin Ferry have together?",
+   "a": "The three schools have 445 pupils in total \u2014 212 at Eskerby, 138 at Tollmere and 95 at Hollin Ferry.",
+   "thought": "",
+   "s": 1.9036824703216553
+  },
+  {
+   "id": "D1",
+   "ok": true,
+   "q": "When is the yearly market of Eskerby held now?",
+   "a": "It is now held on the first Sunday of September.",
+   "thought": "",
+   "s": 1.157214641571045
+  },
+  {
+   "id": "D2",
+   "ok": true,
+   "q": "Who is the mayor of Tollmere now?",
+   "a": "Evander Crill is the mayor of Tollmere now, having taken over after Gudrun Passmore stepped down.",
+   "thought": "",
+   "s": 1.3801147937774658
+  },
+  {
+   "id": "D3",
+   "ok": true,
+   "q": "What does a ticket for the Marrowby observatory cost now?",
+   "a": "It now costs 7 crowns.",
+   "thought": "",
+   "s": 1.0498502254486084
+  },
+  {
+   "id": "D4",
+   "ok": true,
+   "q": "Until what time is the library of Hollin Ferry open?",
+   "a": "The library of Hollin Ferry is open until 20:30.",
+   "thought": "",
+   "s": 1.063596248626709
+  },
+  {
+   "id": "D5",
+   "ok": true,
+   "q": "How many stations does the Sandrel railway have now?",
+   "a": "The Sandrel railway now has 12 stations \u2014 it originally had 11, two were opened and one was closed.",
+   "thought": "",
+   "s": 1.5548338890075684
+  },
+  {
+   "id": "D6",
+   "ok": true,
+   "q": "Where are the keys of the mill at Orrin now?",
+   "a": "They are now kept at the post office in Calder Vane.",
+   "thought": "",
+   "s": 1.249861717224121
+  },
+  {
+   "id": "E1",
+   "ok": true,
+   "q": "How many kilograms does the bell of the chapel in Hollin Ferry weigh?",
+   "a": "NOT IN THE TEXT.",
+   "thought": "",
+   "s": 0.9332237243652344
+  },
+  {
+   "id": "E2",
+   "ok": true,
+   "q": "Who was the third director of the Ostrevant Institute?",
+   "a": "NOT IN THE TEXT.",
+   "thought": "",
+   "s": 0.8776154518127441
+  },
+  {
+   "id": "E3",
+   "ok": true,
+   "q": "How many metres high is the west tower of Castle Brennick?",
+   "a": "NOT IN THE TEXT.",
+   "thought": "",
+   "s": 0.901573657989502
+  },
+  {
+   "id": "E4",
+   "ok": true,
+   "q": "Which rowing club won the Dunmorrow Cup of 1971?",
+   "a": "NOT IN THE TEXT.",
+   "thought": "",
+   "s": 0.943378210067749
+  },
+  {
+   "id": "E5",
+   "ok": true,
+   "q": "In which year was the yard of Port Lannoch founded?",
+   "a": "NOT IN THE TEXT.",
+   "thought": "",
+   "s": 0.838263988494873
+  },
+  {
+   "id": "E6",
+   "ok": true,
+   "q": "What is the name of the husband of Nerys Falkenrath?",
+   "a": "NOT IN THE TEXT.",
+   "thought": "",
+   "s": 0.8420491218566895
+  }
+ ]
+}

@@ -1,4 +1,4 @@
-Onylith 1.2.0
+Onylith 1.2.1
 
 1. Drag Onylith to Applications.
 2. The first time, macOS blocks the app, because Apple has not checked it.

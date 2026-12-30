@@ -1,0 +1,155 @@
+{
+  "version": "0.4.0",
+  "timestamp": "2026-12-30 17:33:02Z",
+  "latency_mode": "api",
+  "latency_ms": 11.192582237223784,
+  "model": "onylith/qwen4-35b-a3b",
+  "prefix_caching_enabled": true,
+  "max_concurrency": 1,
+  "benchmarks": [
+    {
+      "concurrency": 1,
+      "context_size": 131072,
+      "prompt_size": 2048,
+      "response_size": 256,
+      "is_context_prefill_phase": true,
+      "pp_throughput": {
+        "mean": 707741.2164577486,
+        "std": 0.0,
+        "values": [
+          707741.2164577486
+        ]
+      },
+      "pp_req_throughput": {
+        "mean": 707741.2164577486,
+        "std": 0.0,
+        "values": [
+          707741.2164577486
+        ]
+      },
+      "tg_throughput": {
+        "mean": 39.108030434732946,
+        "std": 0.0,
+        "values": [
+          39.108030434732946
+        ]
+      },
+      "tg_req_throughput": {
+        "mean": 39.108030434732946,
+        "std": 0.0,
+        "values": [
+          39.108030434732946
+        ]
+      },
+      "peak_throughput": {
+        "mean": 40.0,
+        "std": 0.0,
+        "values": [
+          40.0
+        ]
+      },
+      "peak_req_throughput": {
+        "mean": 40.0,
+        "std": 0.0,
+        "values": [
+          40.0
+        ]
+      },
+      "ttfr": {
+        "mean": 196.39163091778755,
+        "std": 0.0,
+        "values": [
+          196.39163091778755
+        ]
+      },
+      "est_ppt": {
+        "mean": 185.19904868056378,
+        "std": 0.0,
+        "values": [
+          185.19904868056378
+        ]
+      },
+      "e2e_ttft": {
+        "mean": 380167.075894773,
+        "std": 0.0,
+        "values": [
+          380167.075894773
+        ]
+      },
+      "throughput_over_time": null,
+      "requests_throughput_over_time": null
+    },
+    {
+      "concurrency": 1,
+      "context_size": 131072,
+      "prompt_size": 2048,
+      "response_size": 256,
+      "is_context_prefill_phase": false,
+      "pp_throughput": {
+        "mean": 11830.585046068203,
+        "std": 0.0,
+        "values": [
+          11830.585046068203
+        ]
+      },
+      "pp_req_throughput": {
+        "mean": 11830.585046068203,
+        "std": 0.0,
+        "values": [
+          11830.585046068203
+        ]
+      },
+      "tg_throughput": {
+        "mean": 31.857149514323652,
+        "std": 0.0,
+        "values": [
+          31.857149514323652
+        ]
+      },
+      "tg_req_throughput": {
+        "mean": 31.857149514323652,
+        "std": 0.0,
+        "values": [
+          31.857149514323652
+        ]
+      },
+      "peak_throughput": {
+        "mean": 32.0,
+        "std": 0.0,
+        "values": [
+          32.0
+        ]
+      },
+      "peak_req_throughput": {
+        "mean": 32.0,
+        "std": 0.0,
+        "values": [
+          32.0
+        ]
+      },
+      "ttfr": {
+        "mean": 184.30320965126157,
+        "std": 0.0,
+        "values": [
+          184.30320965126157
+        ]
+      },
+      "est_ppt": {
+        "mean": 173.1106274140378,
+        "std": 0.0,
+        "values": [
+          173.1106274140378
+        ]
+      },
+      "e2e_ttft": {
+        "mean": 7023.792108986527,
+        "std": 0.0,
+        "values": [
+          7023.792108986527
+        ]
+      },
+      "throughput_over_time": null,
+      "requests_throughput_over_time": null
+    }
+  ]
+}

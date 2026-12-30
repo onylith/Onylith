@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.2.1 (not released yet)
+
+- **Dashboard: reading and writing speed side by side.** While Qwen4 read a long text, the big number still was the writing speed of the last answer. Now the speed of what the engine is doing is the big one, with below it how many new tokens were read and in how many seconds.
+- **A warning before a long wait.** Qwen4 is told in its first line whether it may think. If you turn Think on or off in a long chat, it therefore has to read the whole chat again, and with a very long chat that takes close to half an hour. The app now says so above the text field, with how long it takes, before you ask. In the terminal, `/think` says the same.
+- **Benchmarks in the usual layout**, with the usual words: prompt processing, generation and TTFT, one row per context length. New: Qwen4 measured with llama-benchy up to 131,072 tokens, one conversation that grows to 463,248 tokens, and 30 questions about a long text. The scripts and raw results are in `bench/long-context`.
+- **The README explains why the models are converted**, who made them and what you can check yourself.
+
+The models and the way they answer are the same as in 1.2.0.
+
 ## 1.2.0 (30 December 2026)
 
 ### Very long texts with Qwen4

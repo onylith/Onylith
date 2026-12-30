@@ -15,7 +15,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/onylith/Onylith/releases/latest"><img src="https://img.shields.io/badge/download-1.2.0-0d6b66" alt="Download version 1.2.0"></a>
+  <a href="https://github.com/onylith/Onylith/releases/latest"><img src="https://img.shields.io/badge/download-1.2.1-0d6b66" alt="Download version 1.2.1"></a>
   <a href="#hardware"><img src="https://img.shields.io/badge/Mac-M2_or_newer-555" alt="For a Mac with an M2 chip or newer"></a>
   <a href="#hardware"><img src="https://img.shields.io/badge/macOS-26_or_newer-555" alt="macOS 26 or newer"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/licence-PolyForm%20Noncommercial-555" alt="PolyForm Noncommercial licence"></a>
@@ -75,7 +75,7 @@ Fits in memory completely, so it does not need the SSD while it works.
 | --- | --- |
 | Get it | [convert it yourself](docs/MODELS.md#minicpm5-15b), about 30 GB to download |
 
-Weak at Dutch and math. Not tested on versions 1.0.0 to 1.2.0.
+Weak at Dutch and math. Not tested on versions 1.0.0 to 1.2.1.
 
 </details>
 
@@ -90,11 +90,24 @@ Weak at Dutch and math. Not tested on versions 1.0.0 to 1.2.0.
 
 [Files on Hugging Face](https://huggingface.co/onylith/Mistral-5-Nano-95B-A7B-Unbound-Onylith) · made from [Mistral-5-Nano-95B-A7B-Unbound by nokeep](https://huggingface.co/nokeepai/Mistral-5-Nano-95B-A7B-Unbound) · its [license](licences/Mistral-5-Ecosystem-Open-Weight.md) has conditions for companies
 
-The largest and the slowest. Only partly tested on version 1.0.0, and not on 1.1.0 and 1.2.0.
+The largest and the slowest. Only partly tested on version 1.0.0, and not on later versions.
 
 </details>
 
 [Which model suits you](docs/MANUAL.md#which-model-to-choose) says what each one is good at.
+
+### Why are the models converted?
+
+We did not make or train these models, and we did not remove their refusals: the people named above did. We only convert them, for two reasons.
+
+- **Size.** The original Qwen4 is a download of 115 GB. With most numbers rounded to 4 bits it is 31.8 GB.
+- **Layout.** Onylith reads small parts of a model from the SSD while it writes, so those parts have to lie ready in a fixed order. That is why it has its own file format, as llama.cpp has GGUF. Other programs cannot read these files.
+
+What you should know:
+
+- **The answers differ a little from those of the original**, because of the rounding. How much quality that costs was not measured with a standard test.
+- **The model files hold only numbers and descriptions, no programs.** Every download is compared with a checksum that is in [this source code](https://github.com/onylith/Onylith/blob/main/tools/models.json).
+- **You can convert Qwen4, Gemma, Ornith and MiniCPM5 yourself** from the originals, [with these steps](docs/MODELS.md). For Mistral that is not possible yet with the public tools. For Ornith, we did not note which version of the draft model we used.
 
 ## Install
 
@@ -108,7 +121,7 @@ This installs the app and the command `onylith`. It asks for no password and che
 
 ### Desktop app
 
-Open Onylith from Applications and press Download to get Qwen4 (31.8 GB). Then start asking. Rather not use the Terminal? [Download the app](https://github.com/onylith/Onylith/releases/latest) as `Onylith-1.2.0.dmg` and [open it like this](docs/INSTALL.md#the-app).
+Open Onylith from Applications and press Download to get Qwen4 (31.8 GB). Then start asking. Rather not use the Terminal? [Download the app](https://github.com/onylith/Onylith/releases/latest) as `Onylith-1.2.1.dmg` and [open it like this](docs/INSTALL.md#the-app).
 
 <p align="center">
   <picture>
@@ -161,18 +174,26 @@ Something not right? `onylith doctor` looks at your Mac, the engine, the models 
 
 ## Speed
 
-Tokens per second on that iMac. A token is about three quarters of a word.
+Measured on that iMac M4 with 16 GB, in tokens per second (tok/s). A token is about three quarters of a word. Prompt processing is reading what you give it; generation is writing the answer.
 
-| Model | Writing | Reading |
-| --- | --- | --- |
-| **Qwen4 35B** | 65 | 401 |
-| **Gemma 4 26B** | 54 | 358 |
-| **Ornith 1.5 9B** | 53 | 231 |
-| **Mistral 5 Nano 95B** (trial, fast mode) | 22 | 143 |
+| Model | Prompt processing (tok/s) | Generation (tok/s) |
+| --- | ---: | ---: |
+| **Qwen4 35B** | 401 | 65 |
+| **Gemma 4 26B** | 358 | 54 |
+| **Ornith 1.5 9B** | 231 | 53 |
+| **Mistral 5 Nano 95B** (trial, fast mode) | 143 | 22 |
 
-**Long texts:** Qwen4 holds up to 500,000 tokens, about 370,000 words. Reading 474,529 tokens took 25 minutes, once; the next question began after 1.4 to 2 seconds. It found all ten hidden codes and wrote about 38 tokens per second.
+Generation is the mean of six kinds of text. It depends a lot on the text: Qwen4 did 35 on Dutch and 86 on converting notes.
 
-Writing is the average over six kinds of text. It depends a lot on the text: Qwen4 did 35 on Dutch and 86 on converting notes. [All figures and how they were measured](docs/BENCHMARKS.md).
+**Long context, Qwen4 35B.** It holds up to 500,000 tokens, about 370,000 words. One conversation that kept growing, one run:
+
+| Context (tokens) | Prompt processing (tok/s) | TTFT, next question (s) | Generation (tok/s) |
+| ---: | ---: | ---: | ---: |
+| 32,907 | 366 | 0.8 to 1.0 | 34.6 |
+| 129,837 | 340 | 1.0 to 1.3 | 32.8 |
+| 463,248 | 292 | 1.3 to 1.5 | 32.8 |
+
+TTFT is the time to the first word. A long text is read once: all 463,000 tokens together took 24 minutes. Generation is lower than in the first table: these answers were only code, a story and Dutch, without the easier lists, and a long chat leaves less memory for the model. [All figures and how they were measured](docs/BENCHMARKS.md).
 
 ## Tools
 

@@ -277,6 +277,7 @@ struct Composer: View {
         VStack(spacing: 8) {
             VStack(alignment: .leading, spacing: 6) {
                 if desk.editing[chat.id] != nil { HStack { Notice("You are editing your previous question. Its answer is replaced when you click Ask.", "pencil", bar: true).lineLimit(3); Spacer(); Button("Cancel") { desk.cancelEdit(chat.id) }.keyboardShortcut(.cancelAction) }.padding(.horizontal, 6).padding(.top, 2) }
+                if !busyHere, let t = desk.readsAgain(chat) { HStack { Notice(t, "clock", warn: true, bar: true).lineLimit(3); Spacer() }.padding(.horizontal, 6).padding(.top, 2) }
                 if !d.files.isEmpty || reading {
                     ScrollView(.horizontal, showsIndicators: false) { HStack {
                         ForEach(d.files) { f in FileChip(file: f) { desk.drafts[chat.id]?.files.removeAll { $0.id == f.id } } }

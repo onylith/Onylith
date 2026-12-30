@@ -57,8 +57,9 @@ struct Conversation: Codable, Identifiable, Equatable {
     var thinking = false
     var temporary = false    // never written to disk
     var out: [UUID] = []     // questions that no longer fit and are left out, with their answers; see Desk.pack
+    var readThinking: Bool?  // was thinking on when the model last read this chat? See Desk.readsAgain
     init() {}
-    init(from d: Decoder) throws { let c = try d.container(keyedBy: CodingKeys.self); id = try c.decode(UUID.self, forKey: .id); title = try c.or(.title, ""); created = try c.or(.created, Date()); changed = try c.or(.changed, Date()); messages = try c.or(.messages, []); thinking = try c.or(.thinking, false); temporary = try c.or(.temporary, false); out = try c.or(.out, []) }
+    init(from d: Decoder) throws { let c = try d.container(keyedBy: CodingKeys.self); id = try c.decode(UUID.self, forKey: .id); title = try c.or(.title, ""); created = try c.or(.created, Date()); changed = try c.or(.changed, Date()); messages = try c.or(.messages, []); thinking = try c.or(.thinking, false); temporary = try c.or(.temporary, false); out = try c.or(.out, []); readThinking = try c.decodeIfPresent(Bool.self, forKey: .readThinking) }
     var shownTitle: String { title.isEmpty ? (temporary ? "Temporary chat" : "New chat") : title }
 }
 

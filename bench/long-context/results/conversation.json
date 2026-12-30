@@ -1,0 +1,471 @@
+[
+ [
+  "read",
+  {
+   "first": 90.02386403083801,
+   "n": 2,
+   "tps": 0,
+   "prompt": 32907,
+   "kept": 0,
+   "t": {
+    "prompt_ms": 89968.452,
+    "prompt_n": 32907,
+    "cache_n": 0,
+    "from_disk": 0,
+    "predicted_ms": 147.286,
+    "predicted_n": 2,
+    "rounds": 1,
+    "draft_n": 4,
+    "draft_n_accepted": 0
+   }
+  }
+ ],
+ [
+  "code",
+  {
+   "first": 1.0193562507629395,
+   "n": 200,
+   "tps": 45.95598091519666,
+   "prompt": 32938,
+   "kept": 32908,
+   "t": {
+    "prompt_ms": 966.156,
+    "prompt_n": 30,
+    "cache_n": 32908,
+    "from_disk": 0,
+    "predicted_ms": 4329.912,
+    "predicted_n": 200,
+    "rounds": 49,
+    "draft_n": 194,
+    "draft_n_accepted": 150
+   }
+  },
+  "```python\ndef merge_sorted(a, b):\n    \"\"\"Merge two sorted lists into a single sorted list.\n\n    Uses a two-pointer approach, repeatedly taking the smaller of the two\n    current heads. Runs in O(len(a) + len(b)) time and O(len(a) + len(b))\n    space. Both inputs are left unmodified.\n\n    Args:\n        a: A sorted list (ascending) of comparable elements.\n        b: A sorted list (ascending) of comparable elements.\n\n    Returns:\n        A new sorted list containing every element of a and b exactly once.\n\n    Raises:\n        TypeError: If the elements of a and b are not mutually comparable.\n    \"\"\"\n    merged = []\n    i = j = 0\n    while i < len(a) and j < len(b):\n        if b[j] < a[i]:\n            merged.append(b[j])\n            j += 1\n"
+ ],
+ [
+  "story",
+  {
+   "first": 0.8010921478271484,
+   "n": 200,
+   "tps": 31.951512905721454,
+   "prompt": 32930,
+   "kept": 32906,
+   "t": {
+    "prompt_ms": 759.338,
+    "prompt_n": 24,
+    "cache_n": 32906,
+    "from_disk": 0,
+    "predicted_ms": 6232.305,
+    "predicted_n": 200,
+    "rounds": 129,
+    "draft_n": 134,
+    "draft_n_accepted": 70
+   }
+  },
+  "# The Keeper of Ve Skerries\n\nAlec Flett had seen the Elinor Viking go down, but it was the light that haunted him afterward\u2014the way it swept the water in its slow, patient arc, as though it were searching for something.\n\nHe'd been keeper at the Ve Skerries lighthouse for eleven years, longer than most men lasted. The posting was a punishment they handed you when they liked you but didn't want you around. Three miles northwest of Papa Stour, on rocks that disappeared at high tide, with nothing but the sea for company and a supply boat that came once a month if the weather allowed.\n\nHis wife, Marit, had left two years before he took the post. He couldn't say she'd left because of it. She'd left because she'd stopped looking at him the way she used to, and that was harder to bear than any distance.\n\nEvery evening he lit the lamp. Every morning he polished the lens"
+ ],
+ [
+  "dutch",
+  {
+   "first": 1.0120973587036133,
+   "n": 200,
+   "tps": 29.63973180345885,
+   "prompt": 32946,
+   "kept": 32906,
+   "t": {
+    "prompt_ms": 959.672,
+    "prompt_n": 40,
+    "cache_n": 32906,
+    "from_disk": 0,
+    "predicted_ms": 6713.646,
+    "predicted_n": 200,
+    "rounds": 166,
+    "draft_n": 81,
+    "draft_n_accepted": 33
+   }
+  },
+  "# Snijplank \"Jouw Naam\" \u2013 Handgemaakt Eikenhout met Lasergravure\n\n## Een uniek cadeau dat altijd in het hart blijft\n\nOp zoek naar een cadeau dat \u00e9cht persoonlijk aanvoelt? Deze snijplank van massief eikenhout wordt met de hand afgewerkt en van een naam van uw keuze voorzien met lasergravure. Elke plank is een uniek stuk: de houtnerp, de warme tint en de kleine variaties in korrel maken elk exemplaar onherhaalbaar.\n\n## Waarom u deze snijplank wilt hebben\n\n**Massief eikenhout, niet fineer.** De plank is vervaardigd uit \u00e9\u00e9n stuk eikenhout van 20 mm dik. Dat maakt hem stevig genoeg om op te snijden zonder te krassen, en zwaar genoeg om niet te schuiven op het aanrecht.\n\n**Lasergravure met naam.** Uw naam wordt met een"
+ ],
+ [
+  "read",
+  {
+   "first": 284.839159488678,
+   "n": 2,
+   "tps": 0,
+   "prompt": 129837,
+   "kept": 32906,
+   "t": {
+    "prompt_ms": 284711.084,
+    "prompt_n": 96931,
+    "cache_n": 32906,
+    "from_disk": 0,
+    "predicted_ms": 188.028,
+    "predicted_n": 2,
+    "rounds": 1,
+    "draft_n": 2,
+    "draft_n_accepted": 0
+   }
+  }
+ ],
+ [
+  "code",
+  {
+   "first": 1.2605173587799072,
+   "n": 200,
+   "tps": 45.106002062735364,
+   "prompt": 129868,
+   "kept": 129838,
+   "t": {
+    "prompt_ms": 1121.769,
+    "prompt_n": 30,
+    "cache_n": 129838,
+    "from_disk": 0,
+    "predicted_ms": 4415.407,
+    "predicted_n": 200,
+    "rounds": 48,
+    "draft_n": 183,
+    "draft_n_accepted": 151
+   }
+  },
+  "```python\ndef merge_sorted(a, b):\n    \"\"\"Merge two sorted lists into a single sorted list.\n\n    Both input lists are assumed to be sorted in ascending order. The\n    returned list contains every element of `a` and `b` exactly once,\n    in non-decreasing order. Neither input list is modified.\n\n    Args:\n        a: A sequence of comparable items, sorted ascending.\n        b: A sequence of comparable items, sorted ascending.\n\n    Returns:\n        A new list containing the merged, sorted elements of `a` and `b`.\n\n    Examples:\n        >>> merge_sorted([1, 3, 5], [2, 4, 6])\n        [1, 2, 3, 4, 5, 6]\n        >>> merge_sorted([], [0])\n        [0]\n    \"\"\"\n    merged = []\n    i = j = 0"
+ ],
+ [
+  "story",
+  {
+   "first": 0.9636087417602539,
+   "n": 200,
+   "tps": 29.34734936772506,
+   "prompt": 129860,
+   "kept": 129836,
+   "t": {
+    "prompt_ms": 851.17,
+    "prompt_n": 24,
+    "cache_n": 129836,
+    "from_disk": 0,
+    "predicted_ms": 6780.916,
+    "predicted_n": 200,
+    "rounds": 132,
+    "draft_n": 99,
+    "draft_n_accepted": 67
+   }
+  },
+  "# The Keeper of Sgeir M\u00f2r\n\nM\u00e0iri Dhuibhnis\u00e0 had not spoken aloud in eleven days, and the light had not failed her once.\n\nShe counted the rotations the way other people counted prayers \u2014 one hundred and twenty per minute, the clockwork turning the lens through its dark. The lamp was a first-order Fresnel, brass and beveled glass, and it had been shipped from a Glasgow foundry in 1871 with a plaque she could not read for rust. She had learned to love it the way one learns to love a stubborn animal: by its habits.\n\nThe habits were these. At slack water she trimmed the wick. At the turn of the tide she wound the weights, forty-one turns, no more, because the previous keeper had written *forty-one* in the log and M\u00e0iri had decided that was simply how it was done. She polished the storm panes with sand and a rag from the"
+ ],
+ [
+  "dutch",
+  {
+   "first": 1.0507090091705322,
+   "n": 200,
+   "tps": 28.28729262594527,
+   "prompt": 129876,
+   "kept": 129836,
+   "t": {
+    "prompt_ms": 922.669,
+    "prompt_n": 40,
+    "cache_n": 129836,
+    "from_disk": 0,
+    "predicted_ms": 7039.289,
+    "predicted_n": 200,
+    "rounds": 168,
+    "draft_n": 64,
+    "draft_n_accepted": 31
+   }
+  },
+  "# Snijplank \"Jouw Naam\" \u2014 Handgemaakt Eikenhout\n\n**Persoonlijk, massief en eeuwenoud.**\n\nDeze snijplank wordt van massief eikenhout gelaserd met de naam die jij kiest. Elke plank is uniek: de nerf van het hout loopt anders, de brandrand van het lasermerk geeft een warme, diepe contrast en het resultaat is een stuk dat er ouder uitziet dan het is.\n\n**Waarom dit een cadeau is dat blijft**\n\n- **Massief eikenhout**, niet gelamineerd \u2014 dikker, zwaarder en voelbaarder dan de goedkopere varianten.\n- **Naam in het hout gebrand**, niet geprint. Hij gaat niet uit, hij vervaagt niet en hij krast niet weg.\n- **Voedsel voor het mes**: het hout is zo gekozen dat het mes niet"
+ ],
+ [
+  "read",
+  {
+   "first": 393.1958284378052,
+   "n": 2,
+   "tps": 0,
+   "prompt": 256233,
+   "kept": 129836,
+   "t": {
+    "prompt_ms": 392971.522,
+    "prompt_n": 126397,
+    "cache_n": 129836,
+    "from_disk": 0,
+    "predicted_ms": 148.698,
+    "predicted_n": 2,
+    "rounds": 1,
+    "draft_n": 3,
+    "draft_n_accepted": 0
+   }
+  }
+ ],
+ [
+  "code",
+  {
+   "first": 1.424978494644165,
+   "n": 200,
+   "tps": 59.08457744265993,
+   "prompt": 256264,
+   "kept": 256234,
+   "t": {
+    "prompt_ms": 1198.287,
+    "prompt_n": 30,
+    "cache_n": 256234,
+    "from_disk": 0,
+    "predicted_ms": 3367.596,
+    "predicted_n": 200,
+    "rounds": 46,
+    "draft_n": 163,
+    "draft_n_accepted": 153
+   }
+  },
+  "```python\ndef merge_sorted(a, b):\n    \"\"\"Merge two sorted lists into a single sorted list.\n\n    Both input lists are assumed to be sorted in ascending order. The\n    returned list contains every element from `a` and `b`, sorted\n    ascending, and neither input list is modified.\n\n    Args:\n        a: A list of comparable elements, sorted ascending.\n        b: A list of comparable elements, sorted ascending.\n\n    Returns:\n        A new list containing all elements of `a` and `b`, sorted ascending.\n\n    Examples:\n        >>> merge_sorted([1, 3, 5], [2, 4, 6])\n        [1, 2, 3, 4, 5, 6]\n        >>> merge_sorted([], [1])\n        [1]\n    \"\"\"\n    merged = []\n    i = j = 0\n\n    while i <"
+ ],
+ [
+  "story",
+  {
+   "first": 1.026052713394165,
+   "n": 200,
+   "tps": 32.75431422086006,
+   "prompt": 256256,
+   "kept": 256232,
+   "t": {
+    "prompt_ms": 795.563,
+    "prompt_n": 24,
+    "cache_n": 256232,
+    "from_disk": 0,
+    "predicted_ms": 6079.26,
+    "predicted_n": 200,
+    "rounds": 126,
+    "draft_n": 113,
+    "draft_n_accepted": 73
+   }
+  },
+  "# The Keeper of Cape Sorrow\n\nMaren had not spoken aloud in eleven days, and the lighthouse did not mind. Stone did not mind either, for that matter\u2014only the wind did, and the wind said whatever it liked, all night long, the way a drunk says everything twice.\n\nShe had come to the rock in the spring, when the last keeper died of a cough that shook him like a rag in a wringer, and she had stayed because the island had nowhere else to send her. The posting was meant to be a season. Then a year. Then the years went the way years go when you measure them by weather instead of by people.\n\nEvery evening she climbed the ninety-nine steps with a can of lamp oil and a rag, and every evening she trimmed the wick and polished the great lens until the light went out of the room and into the dark, a slow turning blade of it, sweeping the water. She liked the moment the beam caught"
+ ],
+ [
+  "dutch",
+  {
+   "first": 1.0816452503204346,
+   "n": 200,
+   "tps": 29.007331361228267,
+   "prompt": 256272,
+   "kept": 256232,
+   "t": {
+    "prompt_ms": 886.774,
+    "prompt_n": 40,
+    "cache_n": 256232,
+    "from_disk": 0,
+    "predicted_ms": 6860.06,
+    "predicted_n": 200,
+    "rounds": 156,
+    "draft_n": 102,
+    "draft_n_accepted": 43
+   }
+  },
+  "# Handgemaakte houten snijplank met naam \u2014 gepersonaliseerd snijplankje van massief eikenhout\n\n**D\u00e9 cadeautje die altijd goed valt: een praktische snijplank met de naam van de ontvanger erin gebrand.**\n\nOnze snijplank wordt van massief eikenhout gemaakt en met de hand afgewerkt. De naam, initialen of een korte boodschap wordt met een laser in het hout gebrand \u2014 geen sticker, geen print, maar een diepe, permanente gravure die niet afkan en niet wegslijt.\n\n**Waarom dit snijplankje**\n\n- **Massief eikenhout** \u2014 duurzaam, warm van kleur en met een unieke houtnerf, dus elke plank is echt uniek.\n- **Lasergravering op maat** \u2014 tot 20 tekens vrij te kiezen, in een strak schreeflettertype"
+ ],
+ [
+  "read",
+  {
+   "first": 415.0742712020874,
+   "n": 2,
+   "tps": 0,
+   "prompt": 383103,
+   "kept": 256232,
+   "t": {
+    "prompt_ms": 414762.585,
+    "prompt_n": 126871,
+    "cache_n": 256232,
+    "from_disk": 0,
+    "predicted_ms": 125.022,
+    "predicted_n": 2,
+    "rounds": 1,
+    "draft_n": 3,
+    "draft_n_accepted": 0
+   }
+  }
+ ],
+ [
+  "code",
+  {
+   "first": 1.5507197380065918,
+   "n": 200,
+   "tps": 54.78613521041523,
+   "prompt": 383134,
+   "kept": 383104,
+   "t": {
+    "prompt_ms": 1239.212,
+    "prompt_n": 30,
+    "cache_n": 383104,
+    "from_disk": 0,
+    "predicted_ms": 3635.617,
+    "predicted_n": 200,
+    "rounds": 47,
+    "draft_n": 172,
+    "draft_n_accepted": 152
+   }
+  },
+  "```python\ndef merge_sorted(a, b):\n    \"\"\"Merge two sorted lists into a single sorted list.\n\n    Both input lists are assumed to be sorted in ascending order. The\n    returned list contains every element of `a` and `b`, sorted ascending,\n    and is stable with respect to equal elements (elements from `a` come\n    before equal elements from `b`).\n\n    Args:\n        a: A list of comparable elements, sorted ascending.\n        b: A list of comparable elements, sorted ascending.\n\n    Returns:\n        A new list containing all elements of `a` and `b`, sorted ascending.\n\n    Examples:\n        >>> merge_sorted([1, 3, 5], [2, 4, 6])\n        [1, 2, 3, 4, 5, 6]\n        >>> merge_sorted([], [0])\n        [0]\n        >>> merge"
+ ],
+ [
+  "story",
+  {
+   "first": 1.2118370532989502,
+   "n": 200,
+   "tps": 29.466137241033465,
+   "prompt": 383126,
+   "kept": 383102,
+   "t": {
+    "prompt_ms": 911.097,
+    "prompt_n": 24,
+    "cache_n": 383102,
+    "from_disk": 0,
+    "predicted_ms": 6753.376,
+    "predicted_n": 200,
+    "rounds": 123,
+    "draft_n": 149,
+    "draft_n_accepted": 76
+   }
+  },
+  "# The Keeper of Corran Point\n\nMaren had not spoken aloud in eleven days, and the light did not mind.\n\nIt turned all night without asking anything of her \u2014 a slow white wheel above the water, three seconds dark, three seconds bright, the same as it had been for a hundred and forty years. She wound the weights on the hour. She trimmed the wick. She wrote the weather in the log: *wind SW 25, sea moderate, visibility 4 miles, 0200 \u2014 none.*\n\nThe last word was hers. None. Every night, at whatever hour the dark held nothing, she wrote *none*, and it was the only sentence in the log that nobody else had ever needed.\n\nHer father had kept this light. Her grandfather before that. They had all been men who talked to the gulls, because there was no one else, and Maren had inherited not the habit but the allergy to it. She had come"
+ ],
+ [
+  "dutch",
+  {
+   "first": 1.3604369163513184,
+   "n": 200,
+   "tps": 26.179219207554873,
+   "prompt": 383142,
+   "kept": 383102,
+   "t": {
+    "prompt_ms": 1062.633,
+    "prompt_n": 40,
+    "cache_n": 383102,
+    "from_disk": 0,
+    "predicted_ms": 7601.486,
+    "predicted_n": 200,
+    "rounds": 167,
+    "draft_n": 92,
+    "draft_n_accepted": 32
+   }
+  },
+  "# Persoonlijke houten snijplank met naam \u2014 ambachtelijk gelaserd\n\n**Maak van elke maaltijd een persoonlijk moment.**\n\nDeze snijplank wordt van massief hout gelaserd met de naam die u kiest. Elke plank is daardoor uniek: geen twee exemplaren zijn identiek, omdat de houtnerf en het brandspoor van het laserapparaat per stuk verschillen.\n\n## Materiaal en afwerking\n\nGemaakt van hardhout met een warme, natuurlijke tekening. Het gelaserde oppervlak zit in het hout zelf en kan dus niet afbladderen, afwassen of vagen \u2014 de naam blijft een decade zichtbaar, ook na intensief gebruik. De randen zijn afgerond en met voedselveilige olie afgewreven, zodat het hout soepel aanvoelt en niet uitdroogt.\n\n## Gebruiksgemak\n\n-"
+ ],
+ [
+  "read",
+  {
+   "first": 274.17625188827515,
+   "n": 2,
+   "tps": 0,
+   "prompt": 463248,
+   "kept": 383102,
+   "t": {
+    "prompt_ms": 273831.997,
+    "prompt_n": 80146,
+    "cache_n": 383102,
+    "from_disk": 0,
+    "predicted_ms": 118.686,
+    "predicted_n": 2,
+    "rounds": 1,
+    "draft_n": 4,
+    "draft_n_accepted": 0
+   }
+  }
+ ],
+ [
+  "code",
+  {
+   "first": 1.481877326965332,
+   "n": 200,
+   "tps": 52.68755812939099,
+   "prompt": 463279,
+   "kept": 463249,
+   "t": {
+    "prompt_ms": 1133.293,
+    "prompt_n": 30,
+    "cache_n": 463249,
+    "from_disk": 0,
+    "predicted_ms": 3780.521,
+    "predicted_n": 200,
+    "rounds": 44,
+    "draft_n": 182,
+    "draft_n_accepted": 155
+   }
+  },
+  "```python\ndef merge_sorted(a, b):\n    \"\"\"Merge two sorted lists into a single sorted list.\n\n    Both input lists are assumed to be sorted in ascending order. The\n    returned list contains every element of `a` and `b`, sorted ascending,\n    and is a new list (neither input is modified).\n\n    Args:\n        a: A list of comparable elements, sorted ascending.\n        b: A list of comparable elements, sorted ascending.\n\n    Returns:\n        A new list containing all elements of `a` and `b`, sorted ascending.\n\n    Examples:\n        >>> merge_sorted([1, 3, 5], [2, 4, 6])\n        [1, 2, 3, 4, 5, 6]\n        >>> merge_sorted([], [1])\n        [1]\n    \"\"\"\n    merged = []\n    i = j = 0"
+ ],
+ [
+  "story",
+  {
+   "first": 1.2929933071136475,
+   "n": 200,
+   "tps": 28.13761955217958,
+   "prompt": 463271,
+   "kept": 463247,
+   "t": {
+    "prompt_ms": 943.31,
+    "prompt_n": 24,
+    "cache_n": 463247,
+    "from_disk": 0,
+    "predicted_ms": 7072.648,
+    "predicted_n": 200,
+    "rounds": 123,
+    "draft_n": 145,
+    "draft_n_accepted": 76
+   }
+  },
+  "# The Keeper of Gull Rock\n\nMaren had not spoken aloud in nine days, and she had stopped counting the days that mattered.\n\nThe light on Gull Rock turned every eleven seconds, and she had learned to time her evenings by it \u2014 the sweep of the beam across the water, the long dark, the sweep again. Eleven seconds of light, eleven seconds of dark. It was a good rhythm to hang a life on. She had come to the rock with two trunks, a chest of tins, a kerosene reservoir, and a letter from the Lighthouse Board that said only: *You will keep the light. You will not be relieved before the spring.*\n\nThe relief boat came in March, if the weather allowed. In February the sea was a grey animal that threw itself at the base of the tower and rolled back, foaming, wanting something.\n\nShe kept the log. Wind, weather, state of the sea, time of lighting, time"
+ ],
+ [
+  "dutch",
+  {
+   "first": 1.352088212966919,
+   "n": 200,
+   "tps": 27.032114676990346,
+   "prompt": 463287,
+   "kept": 463247,
+   "t": {
+    "prompt_ms": 1017.192,
+    "prompt_n": 40,
+    "cache_n": 463247,
+    "from_disk": 0,
+    "predicted_ms": 7361.709,
+    "predicted_n": 200,
+    "rounds": 137,
+    "draft_n": 146,
+    "draft_n_accepted": 62
+   }
+  },
+  "# Persoonlijke houten snijplank met naam \u2014 ambachtelijk gelaserd\n\n**Breng de keuken naar een hoger niveau met een snijplank die uniek is voor uw huis.**\n\nDeze snijplank is vervaardigd uit massief hardhout met een warme, natuurlijke nerf en een glad afgewerkt oppervlak. Uw naam of een persoonlijke boodschap wordt met een laser in het hout gebrand \u2014 geen sticker, geen print, maar een diepe, permanente gravure die niet kan afbladderen.\n\n**Waarom u deze plank wilt hebben:**\n\n- **Massief hardhout** \u2014 slijtvast, warm van kleur en aangenaam om te snijden. Het hout is geolied en afgewassen met voedselveilige olie, zodat het waterbestendig blijft en lang meegaat.\n- **Lasergravure op maat** \u2014 uw tekst wordt in een str"
+ ],
+ [
+  "codes",
+  {
+   "first": 1.5687260627746582,
+   "n": 99,
+   "tps": 49.60096903923038,
+   "prompt": 463302,
+   "kept": 463247,
+   "t": {
+    "prompt_ms": 1232.948,
+    "prompt_n": 55,
+    "cache_n": 463247,
+    "from_disk": 0,
+    "predicted_ms": 1973.387,
+    "predicted_n": 99,
+    "rounds": 27,
+    "draft_n": 102,
+    "draft_n_accepted": 71
+   }
+  },
+  "archive: violet-anchor-81\nharbour: silver-orchard-16\nlibrary: golden-meadow-90\nmuseum: scarlet-anchor-82\nstation: golden-meadow-21\nbakery: golden-orchard-63\ngarden: silver-meadow-14\ntheatre: golden-lantern-84\nhospital: silver-willow-78\nbridge: copper-compass-60",
+  {
+   "bridge": "copper-compass-60",
+   "hospital": "silver-willow-78",
+   "theatre": "golden-lantern-84",
+   "garden": "silver-meadow-14",
+   "bakery": "golden-orchard-63",
+   "station": "golden-meadow-21",
+   "museum": "scarlet-anchor-82",
+   "library": "golden-meadow-90",
+   "harbour": "silver-orchard-16",
+   "archive": "violet-anchor-81"
+  }
+ ]
+]
