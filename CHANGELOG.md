@@ -1,6 +1,16 @@
 # Changelog
 
-## 1.2.1 (not released yet)
+## 1.2.3 (31 December 2026)
+
+- **On a Mac with more than 16 GB, the models use more of the memory.** Qwen4 and Gemma had a fixed limit: about 9 GB for their parts (experts), however much memory there was. Now the engine looks at the memory of the Mac and at what other AI programs hold. By calculation, Qwen4 takes about 21 GB on a Mac with 32 GB instead of 15, so it has to wait less for the SSD. With 24 GB, Gemma gains and Qwen4 hardly does. **This was not tried on a larger Mac yet:** [tell us how it goes](https://github.com/onylith/Onylith/issues/new/choose).
+- **A limit of your own:** `ENGINE_MEMORY=14 onylith server qwen4` keeps the engine at about 14 GB. [More about memory](https://github.com/onylith/Onylith/blob/main/docs/MANUAL.md#memory)
+- **Two engines at once on a Mac with 32 to 48 GB:** the first one takes more, so the second one may get less, or not fit at all (32 and 36 GB). Start the smaller model first, or give the first one a limit.
+- On a Mac with 16 GB nothing changes: the same memory, the same speed and the same words.
+- **Mistral 5 Nano was tested again**, for the first time since 1.0.0, on a Mac with 16 GB: chat, server, a text of 9,100 tokens and its own tests. It writes about 20 tokens per second in the fast mode.
+
+There is no version 1.2.2.
+
+## 1.2.1 (30 December 2026)
 
 - **Dashboard: reading and writing speed side by side.** While Qwen4 read a long text, the big number still was the writing speed of the last answer. Now the speed of what the engine is doing is the big one, with below it how many new tokens were read and in how many seconds.
 - **A warning before a long wait.** Qwen4 is told in its first line whether it may think. If you turn Think on or off in a long chat, it therefore has to read the whole chat again, and with a very long chat that takes close to half an hour. The app now says so above the text field, with how long it takes, before you ask. In the terminal, `/think` says the same.

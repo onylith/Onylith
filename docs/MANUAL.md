@@ -42,7 +42,7 @@ After every answer you see how much was read and written, how fast that went and
 
 - **Qwen4** for math, code and long texts.
 - **Gemma** for quick chats and Dutch.
-- **Ornith** when other programs are open: it uses 7.6 GB instead of almost 12.
+- **Ornith** when other programs are open: it uses 7.6 GB instead of 12 or more.
 - **MiniCPM5** for English and code with a short wait. Weak at Dutch and math.
 - **Mistral** is the largest (55 GB), but also the slowest, and still a trial. Get it with `./onylith get mistral`; the app does not offer it.
 
@@ -89,6 +89,7 @@ bin/engine serve --model models/own/qwen4-unbound --port 8080 --ctx 500000
 | Variable | Meaning |
 |---|---|
 | `ENGINE_KEY` | key that every request has to send |
+| `ENGINE_MEMORY` | about how much memory the engine may use, in GB, for example `ENGINE_MEMORY=14 onylith server qwen4`. For Qwen4, Gemma and Mistral. Without it the engine decides itself, see [Memory](#memory) |
 | `ENGINE_LISTEN` | address to listen on, for example `0.0.0.0`; requires a key of at least 32 characters |
 | `ENGINE_HOSTS` | extra names under which programs on this Mac may address the engine |
 | `ENGINE_LOG` | folder for the log |
@@ -99,6 +100,26 @@ bin/engine serve --model models/own/qwen4-unbound --port 8080 --ctx 500000
 | `ENGINE_WAIT=10 ENGINE_PICK=10` | Mistral in the exact mode: about half as fast, but repeatable |
 
 `./onylith server` gives Qwen4 500,000 tokens and the other models 16,384. A larger context costs memory. Qwen4 lends that memory to its experts until a chat needs it, so short chats lose only a little speed and really long ones more. Its largest context is 1,048,576 tokens; more than 500,000 was not tried.
+
+### Memory
+
+Qwen4, Gemma and Mistral keep as many of their parts (experts) in memory as fit, and read the others from the SSD. When a model is loaded, the engine looks at the memory of your Mac and at what other programs hold:
+
+- **16 GB:** almost 12 GB for the engine.
+- **More than 16 GB:** up to about two thirds of the memory, until the whole model is in it. The engine takes less when another program holds memory that cannot be moved, such as a model in Ollama, and then tries to keep 6 GB free. It does not count the memory of ordinary programs, such as a browser, and it does not go below what version 1.2.1 took (Qwen4 15 GB, Gemma 12 GB), unless another Onylith engine is running.
+
+What it would come to with little else open. This is calculated: only the Mac with 16 GB was tried.
+
+| Mac | Qwen4, room for 500,000 tokens | Gemma | Mistral |
+|---|---|---|---|
+| 16 GB | 12 GB, a third of the experts | 12 GB, two thirds | 12 GB, a sixth |
+| 24 GB | 16 GB, half (hardly more than before) | 16 GB, all of them | 16 GB, a quarter |
+| 32 GB | 21 GB, four fifths | 16 GB, all of them | 21 GB, a third |
+| 64 GB | 24 GB, all of them | 16 GB, all of them | 47 GB, almost nine tenths |
+
+**Want to keep more free?** Set `ENGINE_MEMORY` in the terminal, for example `ENGINE_MEMORY=14 onylith server qwen4` for about 14 GB. macOS may count up to half a GB more. The app has no setting for this yet; there you can choose Ornith, or let the model leave the memory sooner (Settings). The amount is chosen when the model is loaded and does not change while it runs.
+
+**Two engines on a larger Mac.** The first one now takes more, so on a Mac with 32 or 36 GB a second one may no longer fit, and with 36 or 48 GB it may get less than before and be slower. Start the smaller model first, or give the first one less with `ENGINE_MEMORY`.
 
 **One engine at a time.** Two large models do not fit in 16 GB. Since 1.2.0 a second engine waits 30 seconds for room and then stops with a message. Older versions do not check this well: close them first. Two engines at once can make macOS restart.
 

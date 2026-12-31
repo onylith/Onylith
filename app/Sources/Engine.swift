@@ -10,13 +10,13 @@ struct ModelInfo: Identifiable, Equatable {
     var summary: String
     var note: String
     var bytes: Int64
-    var memory: Double        // GB in use while it works, measured on a 16 GB Mac
+    var memory: Double        // GB in use while it works, measured on a 16 GB Mac; the models with experts take more on a larger one
     var family: String        // which tokenizer it needs
     static let known: [String: (name: String, summary: String, note: String, memory: Double)] = [
         "gemma26-heretic": ("Gemma 4 26B", "Quick and good at Dutch", "The best choice for everyday chats and for texts in Dutch.", 11.7),
         "qwen4-unbound": ("Qwen4 35B", "Smartest: math, code and long texts", "Larger than the memory of a Mac with 16 GB. It fetches part of itself from the SSD while it works.", 11.7),
         "ornith9-uncensored": ("Ornith 1.5 9B", "Easy on memory", "Leaves room for other apps. Good for code, less good at math.", 7.6),
-        "mistral5-unbound": ("Mistral 5 Nano 95B", "By far the largest model", "Much larger than the memory, reads from the SSD all the time. Always thinks briefly before it answers. Reading long texts takes longer than with the other models.", 11.7),
+        "mistral5-unbound": ("Mistral 5 Nano 95B", "By far the largest model", "Much larger than the memory, on most Macs it reads from the SSD all the time. Always thinks briefly before it answers. Reading long texts takes longer than with the other models.", 11.7),
         "minicpm5-unbound": ("MiniCPM5 15B", "Shortest wait, for English and code", "Weak at Dutch and math.", 9.4),
     ]
     /// Reads the folder; half copied models and helper models are left out.
@@ -112,7 +112,7 @@ enum EngineError: LocalizedError {
         p.executableURL = exe; p.currentDirectoryURL = Self.parts
         p.arguments = ["serve", "--model", m.folder.path, "--tokenizer", words.path, "--draft", m.helper?.path ?? "off", "--port", "\(port)", "--ctx", "\(Limits.context(m.id))", "--parent", "\(getpid())"]
             + (o.remember ? ["--store", Place.prompts.appendingPathComponent(m.id).path, "--store-gb", "\(Limits.saved(m.id))"] : ["--store-gb", "0"])
-        var env = ProcessInfo.processInfo.environment.filter { !$0.key.hasPrefix("ENGINE_") }; env["ENGINE_KEY"] = key; let mark = UUID().uuidString; env["ENGINE_INSTANCE"] = mark; p.environment = env
+        var env = ProcessInfo.processInfo.environment.filter { !$0.key.hasPrefix("ENGINE_") || $0.key == "ENGINE_MEMORY" }; env["ENGINE_KEY"] = key; let mark = UUID().uuidString; env["ENGINE_INSTANCE"] = mark; p.environment = env
         p.standardOutput = log; p.standardError = log; p.standardInput = FileHandle.nullDevice
         p.terminationHandler = { [weak self] q in Task { @MainActor in self?.ended(q) } }
         try p.run(); try? log.close(); process = p

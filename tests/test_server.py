@@ -2,6 +2,7 @@
 """The server over HTTP: starts it, asks questions, checks form and reuse.  test_server.py [--partial]   (--partial: only the first layers are there, so the text itself is nonsense)"""
 import http.client, json, os, shutil, socket, subprocess, sys, time
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); os.chdir(R); PART = "--partial" in sys.argv; LINES = int(os.environ.get("LINES_LONG", 260)); MANY = LINES * 5.7;      # a model with a smaller context gets a shorter long prompt
+FORGETS = not any(x in os.environ.get("MODEL", "") for x in ("mistral5", "minicpm5"))      # see Session::canForget in src/gen.h
 _s = socket.socket(); _s.bind(("127.0.0.1", 0)); PORT = _s.getsockname()[1]; _s.close(); ST = ".cache/test-prompts"; shutil.rmtree(ST, ignore_errors=True); bad = 0
 env = dict(os.environ, **({"ENGINE_LAYERS": "8"} if PART else {})); SL = os.environ.get("SLOTS", "800" if PART else "2400")
 def ok(n, c, info=""):
@@ -16,7 +17,8 @@ def req(method, path, body=None, hdr={}):
 def chat(**k):
     k.setdefault("temperature", 0); k.setdefault("max_tokens", 24); s, b = req("POST", "/v1/chat/completions", k)
     if not k.get("stream"): return s, json.loads(b)
-    ev = [x[6:] for x in b.decode().split("\n\n") if x]; assert ev[-1] == "[DONE]", ev[-1]; ev = [json.loads(e) for e in ev[:-1]]; ch = [e["choices"][0] for e in ev if e["choices"]]
+    ev = [x[6:] for x in b.decode().split("\n\n") if x and x[0] != ":"];      # a line that starts with a colon is a sign of life
+    assert ev[-1] == "[DONE]", ev[-1]; ev = [json.loads(e) for e in ev[:-1]]; ch = [e["choices"][0] for e in ev if e["choices"]]
     return s, {"text": "".join(c["delta"].get("content") or "" for c in ch), "finish": [c["finish_reason"] for c in ch if c["finish_reason"]], "usage": ev[-1].get("usage"), "timings": ev[-1].get("timings"), "n": len(ev)}
 U = lambda t: {"role": "user", "content": t}; p = start(); kv = lambda: {f for f in os.listdir(ST) if f.endswith((".kv", ".tmp"))}
 try:
@@ -32,9 +34,12 @@ try:
     time.sleep(1); p.terminate(); p.wait(); p = start(); s, a = chat(messages=[long]); ok("after a restart: prompt from the SSD", a["timings"]["from_disk"] > MANY and a["timings"]["prompt_n"] < 40, a["timings"]); ok("after a restart: same text", a["choices"][0]["message"]["content"] == t1, (t1, a["choices"][0]["message"]["content"])); print("   restart read time", a["timings"]["prompt_ms"], "ms")
     s, a = chat(messages=f); ok("follow-up after restart: same text", a["choices"][0]["message"]["content"] == t2, (t2, a["choices"][0]["message"]["content"]))
     # forgetting: waits for the answer that is being written, leaves nothing on the SSD or in memory, and the model stays loaded
-    ok("forget: only with POST", req("GET", "/forget")[0] == 405 and req("POST", "/forget", hdr={"Origin": "https://example.com"})[0] == 403 and kv()); import threading; got = []; w = threading.Thread(target=lambda: got.append(chat(messages=[U("Write a story about a ship.")], stream=True, max_tokens=80))); w.start(); time.sleep(.3)
-    t0 = time.time(); s, a = req("POST", "/forget", "{}"); t0 = time.time() - t0; w.join(); ok("forget: the answer before it is whole", s == 200 and len(got) == 1 and got[0][0] == 200 and got[0][1]["finish"], (s, a, got)); ok("forget: nothing left on the SSD", not kv(), kv()); print(f"      took {t0:.1f} s, with the end of that answer")
-    s, a = chat(messages=[long]); ok("forget: read again from the start, same text", a["usage"]["prompt_tokens_details"]["cached_tokens"] == 0 and a["timings"]["from_disk"] == 0 and a["choices"][0]["message"]["content"] == t1, (a["usage"], a["choices"][0]["message"]["content"], t1))
+    ok("forget: only with POST", req("GET", "/forget")[0] == 405 and req("POST", "/forget", hdr={"Origin": "https://example.com"})[0] == 403 and kv());
+    if not FORGETS: s, a = req("POST", "/forget", "{}"); ok("forget: this model says that it cannot, and keeps what it read", s == 501 and b"cannot forget" in a and kv(), (s, a))
+    else:
+        import threading; got = []; w = threading.Thread(target=lambda: got.append(chat(messages=[U("Write a story about a ship.")], stream=True, max_tokens=80))); w.start(); time.sleep(.3)
+        t0 = time.time(); s, a = req("POST", "/forget", "{}"); t0 = time.time() - t0; w.join(); ok("forget: the answer before it is whole", s == 200 and len(got) == 1 and got[0][0] == 200 and got[0][1]["finish"], (s, a, got)); ok("forget: nothing left on the SSD", not kv(), kv()); print(f"      took {t0:.1f} s, with the end of that answer")
+        s, a = chat(messages=[long]); ok("forget: read again from the start, same text", a["usage"]["prompt_tokens_details"]["cached_tokens"] == 0 and a["timings"]["from_disk"] == 0 and a["choices"][0]["message"]["content"] == t1, (a["usage"], a["choices"][0]["message"]["content"], t1))
     # rolling back into a prompt that came from the SSD: rows before the restored window must not be used
     if not PART:
         A = lambda e: [{"role": "user", "content": "List: " + " ".join(f"line {i} is {i * 7919 % 1000};" for i in range(130)) + e}]; w = [chat(messages=A(" Give line 5."), max_tokens=8)[1], chat(messages=A(" Give line 90."), max_tokens=8)[1]]; time.sleep(1); p.terminate(); p.wait(); p = start(); chat(messages=A(" Give line 5."), max_tokens=2); g = chat(messages=A(" Give line 90."), max_tokens=8)[1]; ok("other question after a restored prompt", g["choices"][0]["message"]["content"] == w[1]["choices"][0]["message"]["content"], (g, w[1]))
@@ -57,7 +62,7 @@ try:
         if tc: s, a = chat(messages=q + [m["message"], {"role": "tool", "tool_call_id": tc[0]["id"], "content": "{\"temp\": 7, \"sky\": \"rain\"}"}], tools=tools, max_tokens=100); x = a["choices"][0]["message"]["content"] or ""; ok("answer after the tool", "7" in x and "rain" in x.lower(), x); print("  ", x[:200])
         s, a = chat(messages=[U("What is 17 * 23? Only the number.")], chat_template_kwargs={"enable_thinking": True}, max_tokens=1000); m = a["choices"][0]["message"]; ok("thinking", bool(m.get("reasoning_content")) and "391" in m["content"], m)
     p.terminate(); p.wait(); env["ENGINE_KEY"] = "secret-1"; p = start(); K = {"Authorization": "Bearer secret-1"}
-    ok("key: refused without", req("GET", "/v1/models")[0] == 401 and req("POST", "/v1/chat/completions", {"messages": [U("a")]})[0] == 401); ok("key: refused when wrong", all(req("GET", "/v1/models", hdr={"Authorization": x})[0] == 401 for x in ("Bearer secret-2", "Bearer secret-", "Bearer secret-11", "secret-1", ""))); ok("key: also to forget", req("POST", "/forget", "{}")[0] == 401 and req("POST", "/forget", "{}", K)[0] == 200); ok("key: right one works", req("GET", "/v1/models", hdr=K)[0] == 200 and req("GET", "/health")[0] == 200)
+    ok("key: refused without", req("GET", "/v1/models")[0] == 401 and req("POST", "/v1/chat/completions", {"messages": [U("a")]})[0] == 401); ok("key: refused when wrong", all(req("GET", "/v1/models", hdr={"Authorization": x})[0] == 401 for x in ("Bearer secret-2", "Bearer secret-", "Bearer secret-11", "secret-1", ""))); ok("key: also to forget", req("POST", "/forget", "{}")[0] == 401 and req("POST", "/forget", "{}", K)[0] == (200 if FORGETS else 501)); ok("key: right one works", req("GET", "/v1/models", hdr=K)[0] == 200 and req("GET", "/health")[0] == 200)
     p.terminate(); p.wait(); q = subprocess.Popen(["/bin/sh", "-c", f"bin/engine serve --model {os.environ.get('MODEL', 'models/own/gemma26-heretic')} --port {PORT + 1 if PORT < 65000 else PORT - 1} --ctx 1024 --store-gb 0 --parent $$ > /dev/null 2>&1 & echo $!; read x"], stdout=subprocess.PIPE, stdin=subprocess.PIPE, text=True); kid = int(q.stdout.readline()); up = False
     for _ in range(600):
         try: c = http.client.HTTPConnection("127.0.0.1", PORT + 1 if PORT < 65000 else PORT - 1, timeout=2); c.request("GET", "/health"); up = c.getresponse().status == 200; break

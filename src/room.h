@@ -5,6 +5,7 @@
 #include "arch.h"
 #include <algorithm>
 #include <cerrno>
+#include <cstdlib>
 #include <dirent.h>
 #include <fcntl.h>
 #include <libproc.h>
@@ -47,20 +48,44 @@ inline Others others(const std::string& dir) {
     return o;
 }
 
-// Waits (an engine that just stopped gives its memory back after some seconds), then promises `need` bytes for as long as this program lives. `limit`: for all engines together.
-inline void take(double need, double limit) {
-    const std::string dir = folder(); const double all = physical(), patience = getenv("ENGINE_PATIENCE") ? atof(getenv("ENGINE_PATIENCE")) : 30; bool told = false; auto shout = [&] { if (dir != "/dev/null") fprintf(stderr, "warning: cannot write in %s (%s): do not start a second engine\n", dir.c_str(), strerror(errno)); };      // a full disk is no reason not to start
+// What an engine asks for. `rest`: bytes for everything but experts, as measured; `need`: the same as it is promised, never less than the file that is read whole. `each`: bytes of one expert.
+// `before`: the number that a Mac with 16 GB takes (or tries to). `few`: the smallest number that is worth starting with. `fixed`: the number is given already, -1 = choose it here.
+struct Ask { double rest = 0, need = 0, each = 0; int experts = 0, before = 0, few = 0, fixed = -1; };
+
+// How many experts get a place in memory. A Mac with more than 16 GB gets more, up to Apple's limit for the graphics chip less 8%. How much more depends on what others hold now:
+// LEAVE bytes stay free next to what cannot be moved, and everything on the graphics chip together stays below that same limit: other engines, and other programs (what cannot be moved, less MACOS for the system itself).
+// Free memory never makes it less than `before`: then take() waits, and says what is wrong. Only beside another engine it may be less, when the old number would not start at all. `own`: the user's limit for the whole engine in bytes, 0 = none.
+constexpr double LEAVE = 6e9, MACOS = 3e9;
+inline int places(double all, double busy, double others, double limit, const Ask& a, double own) {
+    const double most = .92 * limit, left = most - std::max(others, busy - MACOS); auto fit = [&](double bytes, double rest) { return std::max(0.0, (bytes - rest) / a.each); };
+    const int top = (int)std::min((double)a.experts, fit(most, a.rest)), low = std::min(a.before, top); int n = low;
+    if (top > a.before * 1.02) {      // a Mac with 16 GB stays exactly as it was
+        n = (int)std::clamp(fit(std::min(all - busy - LEAVE, left), a.need), (double)low, (double)top);
+        if (others > 0 && others + a.need + n * a.each > limit) if (const int less = (int)std::min((double)low, fit(left, a.need)); less >= a.few) n = less; }
+    return own > 0 ? std::min(n, (int)fit(own, a.need)) : n; }
+inline double wish() { const char* s = getenv("ENGINE_MEMORY"); if (!s || !*s) return 0; char* end; const double g = strtod(s, &end); if (*end || !(g > 0)) die("ENGINE_MEMORY must be a number of GB, for example 20"); return g * 1e9; }
+// The number when nothing else is open.
+inline int full(const Ask& a, double limit) { return a.fixed >= 0 ? a.fixed : places(1e15, 0, 0, limit, a, wish()); }
+
+// Chooses the number of experts and promises the memory for as long as this program lives, in one step: no other engine can come in between. Returns the number. `limit`: for all engines together.
+// An engine that just stopped gives its memory back after some seconds. So while more keeps coming free this waits, and also when there is no room at all.
+inline int take(const Ask& a, double limit, double all = physical()) {
+    const std::string dir = folder(); const double own = a.fixed >= 0 ? 0 : wish(), patience = getenv("ENGINE_PATIENCE") ? atof(getenv("ENGINE_PATIENCE")) : 30; const int whole = full(a, limit); double least = 1e18, since = 0, blocked = 0; bool told = false; auto shout = [&] { if (dir != "/dev/null") fprintf(stderr, "warning: cannot write in %s (%s): do not start a second engine\n", dir.c_str(), strerror(errno)); };      // a full disk is no reason not to start
     for (double waited = 0;; waited += .2, usleep(200000)) {
-        const int gate = gateway(dir + "/gate"); if (gate < 0) { if (!told) shout(); } else { while (flock(gate, LOCK_EX) && errno == EINTR) {} }
-        const Others o = others(dir); const double busy = wired(); const bool engines = o.bytes > 0 && o.bytes + need > limit, rest = all > 0 && busy + need > all;
-        if (!engines && !rest) {
-            const std::string mine = dir + "/engine-" + std::to_string(getpid()) + "-" + std::to_string(getuid()); unlink(mine.c_str()); const int fd = open(mine.c_str(), O_RDWR | O_CREAT | O_EXCL | O_CLOEXEC | O_NOFOLLOW, 0644); if (fd >= 0) fchmod(fd, 0644); char t[64]; const int n = snprintf(t, sizeof t, "%.0f\n", need);
-            if (fd < 0 || flock(fd, LOCK_EX | LOCK_NB) || write(fd, t, n) != n) shout();
-            if (gate >= 0) close(gate); if (told) printf("waited %.0f s for memory\n", waited); return;      // fd stays open: that is the promise
+        const int gate = gateway(dir + "/gate"); if (gate < 0) { if (!waited) shout(); } else { while (flock(gate, LOCK_EX) && errno == EINTR) {} }
+        const Others o = others(dir); const double busy = wired(); const int n = a.fixed >= 0 ? a.fixed : places(all, busy, o.bytes, limit, a, own); const double need = a.need + n * a.each;
+        const bool engines = o.bytes > 0 && o.bytes + need > limit, rest = all > 0 && busy + need > all;
+        if (busy + o.bytes < least - 1e8) { least = busy + o.bytes; since = waited; }
+        if (engines || rest) blocked = waited;
+        const bool settled = n >= whole || waited - blocked >= 15 || waited - since > (o.bytes > 0 ? 3 : 1.5);      // most Macs: at once
+        if (!engines && !rest && settled) {
+            const std::string mine = dir + "/engine-" + std::to_string(getpid()) + "-" + std::to_string(getuid()); unlink(mine.c_str()); const int fd = open(mine.c_str(), O_RDWR | O_CREAT | O_EXCL | O_CLOEXEC | O_NOFOLLOW, 0644); if (fd >= 0) fchmod(fd, 0644); char t[64]; const int l = snprintf(t, sizeof t, "%.0f\n", need);
+            if (fd < 0 || flock(fd, LOCK_EX | LOCK_NB) || write(fd, t, l) != l) shout();
+            if (gate >= 0) close(gate); if (told) printf("waited %.0f s for memory\n", waited); return n;      // fd stays open: that is the promise
         }
-        if (gate >= 0) close(gate); char t[400];
+        if (gate >= 0) close(gate); if (!engines && !rest) continue; char t[500];
         if (waited >= patience) {
-            if (engines) snprintf(t, sizeof t, "not enough memory: another Onylith engine (process %d) is running. This one needs %.1f GB, the other has %.1f GB, and together they may use %.1f GB. Close the other one first: the app, or the terminal where it runs", o.pid, need / 1e9, o.bytes / 1e9, limit / 1e9);
+            if (engines) snprintf(t, sizeof t, "not enough memory: another Onylith engine (process %d) is running. This one needs %.1f GB, the other has %.1f GB, and together they may use %.1f GB. Close the other one first: the app, or the terminal where it runs%s", o.pid, need / 1e9, o.bytes / 1e9, limit / 1e9, all > 20e9 ? ". Or give the first one less: ENGINE_MEMORY, see \"Memory\" in the manual" : "");
             else snprintf(t, sizeof t, "not enough memory: this model needs %.1f GB, and other programs hold %.1f of the %.1f GB of this Mac in a way that cannot be moved. Close other AI programs (such as Ollama or LM Studio), or restart the Mac", need / 1e9, busy / 1e9, all / 1e9);
             die(t); }
         if (!told) { told = true; printf("waiting for memory of %s\n", engines ? "another engine" : "another program"); fflush(stdout); }

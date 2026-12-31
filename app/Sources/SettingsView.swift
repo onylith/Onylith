@@ -37,7 +37,7 @@ private struct Models: View {
                     HStack(alignment: .top) {
                         VStack(alignment: .leading, spacing: 3) {
                             Text(m.name).fontWeight(.medium); Text(m.summary + (m.note.isEmpty ? "" : ". " + m.note)).font(.callout).foregroundStyle(Look.soft).fixedSize(horizontal: false, vertical: true)
-                            Text("\(ByteCountFormatter.string(fromByteCount: m.bytes, countStyle: .file)) on disk" + (m.memory > 0 ? ", about \(m.memory.formatted(.number.precision(.fractionLength(0...1)))) GB of memory" : "")).font(.caption).foregroundStyle(Look.soft)
+                            Text("\(ByteCountFormatter.string(fromByteCount: m.bytes, countStyle: .file)) on disk" + (m.memory > 0 ? (m.memory > 11 && Machine.memory > 17 ? ", 12 GB of memory or more, up to about two thirds of what this Mac has" : ", about \(m.memory.formatted(.number.precision(.fractionLength(0...1)))) GB of memory") : "")).font(.caption).foregroundStyle(Look.soft)
                         }; Spacer()
                         if m == desk.model { Label("Selected", systemImage: "checkmark").foregroundStyle(Look.accent) } else { Button("Use") { desk.choose(m) }.accessibilityLabel("Use \(m.name)") }
                     }.padding(.vertical, 2)

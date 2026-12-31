@@ -32,8 +32,8 @@ There are two downloads on the [releases page](https://github.com/onylith/Onylit
 
 | File | What it is |
 | --- | --- |
-| `Onylith-1.2.1.dmg` | the app: getting a model and talking to it in an ordinary window |
-| `onylith-engine-1.2.1-macos-arm64.zip` | the same in the terminal, a server for other programs, and the tools to get models |
+| `Onylith-1.2.3.dmg` | the app: getting a model and talking to it in an ordinary window |
+| `onylith-engine-1.2.3-macos-arm64.zip` | the same in the terminal, a server for other programs, and the tools to get models |
 
 The terminal package needs Python 3.9 or newer. If your Mac does not have it, macOS offers to install Apple's Command Line Tools the first time you type `./onylith`: choose Install, wait until it is finished and give the same command again.
 
@@ -50,7 +50,7 @@ It should say "OK" after the file name. Does it say "no file was verified"? Then
 
 ## The app
 
-1. Open `Onylith-1.2.1.dmg` and drag Onylith to Applications.
+1. Open `Onylith-1.2.3.dmg` and drag Onylith to Applications.
 2. Open it. The first time, macOS blocks it, because Apple has not checked this version. Close the warning with Done, not with Move to Trash. Then go to System Settings > Privacy & Security, scroll down and choose "Open Anyway". Confirm with your password. The button is there for about an hour after you tried to open the app.
 3. Press Download. This gets Qwen4 from huggingface.co: 31.8 GB, and you need about 37 GB of free space. Every file is checked. You can pause, close the app or lose the connection: it goes on where it was, as soon as you press Continue. The model is not included in Time Machine backups, since you can always download it again. Behind a firewall? The files come from `huggingface.co` and its download servers under `hf.co`.
 4. Do you already have a model, for example from the terminal package? Then choose its folder instead: `models/own` in the folder of that package.

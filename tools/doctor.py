@@ -125,7 +125,7 @@ def speed(own):
     finally: os.close(fd)
     if v > 15: return "good", "The speed of the disk was not measured: the model is still in the memory of macOS", ""      # no disk in a Mac is that fast
     s = f"The disk with the models reads {v:.1f} GB per second"
-    if v < 0.6: return "note", s, "That is slow. Models that work from the disk (Qwen4, Gemma, Mistral) will be slow too. Put them on the internal disk or on a fast external SSD (Thunderbolt or USB4)."
+    if v < 0.6: return "note", s, "That is slow. Models that work from the disk (Qwen4, Gemma, Mistral) will be slow too, unless they fit in the memory of this Mac as a whole. Put them on the internal disk or on a fast external SSD (Thunderbolt or USB4)."
     if v < 1.8: return "note", s, "Models that work from the disk will write slower than on a newer Mac. An external disk or another busy program can be the cause."
     return "good", s, ""
 def room(own):

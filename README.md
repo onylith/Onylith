@@ -15,7 +15,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/onylith/Onylith/releases/latest"><img src="https://img.shields.io/badge/download-1.2.1-0d6b66" alt="Download version 1.2.1"></a>
+  <a href="https://github.com/onylith/Onylith/releases/latest"><img src="https://img.shields.io/badge/download-1.2.3-0d6b66" alt="Download version 1.2.3"></a>
   <a href="#hardware"><img src="https://img.shields.io/badge/Mac-M2_or_newer-555" alt="For a Mac with an M2 chip or newer"></a>
   <a href="#hardware"><img src="https://img.shields.io/badge/macOS-26_or_newer-555" alt="macOS 26 or newer"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/licence-PolyForm%20Noncommercial-555" alt="PolyForm Noncommercial licence"></a>
@@ -33,7 +33,7 @@
 | | |
 | --- | --- |
 | Size on the disk | 31.8 GB, with its draft model |
-| Memory | 11.9 GB |
+| Memory | 11.9 GB on a Mac with 16 GB, [more on a larger one](docs/MANUAL.md#memory) |
 | Get it | `onylith get qwen4` (ready to use) |
 
 [Files on Hugging Face](https://huggingface.co/onylith/Qwen4-35B-A3B-Unbound-Onylith) · made from [Qwen4-35B-A3B-Unbound by nokeep](https://huggingface.co/nokeepai/Qwen4-35B-A3B-Unbound)
@@ -46,7 +46,7 @@
 | | |
 | --- | --- |
 | Size on the disk | 14.8 GB |
-| Memory | 11.7 GB |
+| Memory | 11.7 GB on a Mac with 16 GB, [more on a larger one](docs/MANUAL.md#memory) |
 | Get it | `onylith get gemma` (ready to use) |
 
 [Files on Hugging Face](https://huggingface.co/onylith/Gemma-4-26B-A4B-Heretic-Onylith) · made from [gemma-4-26B-A4B-it-heretic by coder3101](https://huggingface.co/coder3101/gemma-4-26B-A4B-it-heretic)
@@ -75,7 +75,7 @@ Fits in memory completely, so it does not need the SSD while it works.
 | --- | --- |
 | Get it | [convert it yourself](docs/MODELS.md#minicpm5-15b), about 30 GB to download |
 
-Weak at Dutch and math. Not tested on versions 1.0.0 to 1.2.1.
+Weak at Dutch and math. Not tested on versions 1.0.0 to 1.2.3.
 
 </details>
 
@@ -85,12 +85,12 @@ Weak at Dutch and math. Not tested on versions 1.0.0 to 1.2.1.
 | | |
 | --- | --- |
 | Size on the disk | 55 GB |
-| Memory | 11.7 GB |
+| Memory | 11.7 GB on a Mac with 16 GB, [more on a larger one](docs/MANUAL.md#memory) |
 | Get it | `onylith get mistral` (ready to use; not in the app) |
 
 [Files on Hugging Face](https://huggingface.co/onylith/Mistral-5-Nano-95B-A7B-Unbound-Onylith) · made from [Mistral-5-Nano-95B-A7B-Unbound by nokeep](https://huggingface.co/nokeepai/Mistral-5-Nano-95B-A7B-Unbound) · its [license](licences/Mistral-5-Ecosystem-Open-Weight.md) has conditions for companies
 
-The largest and the slowest. Only partly tested on version 1.0.0, and not on later versions.
+The largest and the slowest. Tested again with version 1.2.3, on a Mac with 16 GB: about 20 tokens per second in the fast mode.
 
 </details>
 
@@ -121,7 +121,7 @@ This installs the app and the command `onylith`. It asks for no password and che
 
 ### Desktop app
 
-Open Onylith from Applications and press Download to get Qwen4 (31.8 GB). Then start asking. Rather not use the Terminal? [Download the app](https://github.com/onylith/Onylith/releases/latest) as `Onylith-1.2.1.dmg` and [open it like this](docs/INSTALL.md#the-app).
+Open Onylith from Applications and press Download to get Qwen4 (31.8 GB). Then start asking. Rather not use the Terminal? [Download the app](https://github.com/onylith/Onylith/releases/latest) as `Onylith-1.2.3.dmg` and [open it like this](docs/INSTALL.md#the-app).
 
 <p align="center">
   <picture>
@@ -165,7 +165,7 @@ Something not right? `onylith doctor` looks at your Mac, the engine, the models 
 | | |
 | --- | --- |
 | **Mac** | Apple chip, M2 or newer |
-| **Memory** | 16 GB or more. The large models use almost 12 GB, so close heavy programs |
+| **Memory** | 16 GB or more. With 16 GB the large models use almost 12 GB, so close heavy programs. [With more memory they use more](docs/MANUAL.md#memory), and wait less for the SSD |
 | **macOS** | 26 or newer |
 | **Disk** | 6 to 32 GB per model, and a few GB for saved prompts |
 | **For the terminal** | Python 3.9 or newer; macOS offers it as soon as you type `python3` |
