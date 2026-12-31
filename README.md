@@ -197,7 +197,9 @@ TTFT is the time to the first word. A long text is read once: all 463,000 tokens
 
 ## Tools
 
-The server speaks the language of OpenAI's chat API, so most programs that let you fill in your own address can use it: `http://127.0.0.1:8080/v1`. Tested with Artex.
+The server speaks the language of OpenAI's chat API, so most programs that let you fill in your own address can use it: `http://127.0.0.1:8080/v1`. Tested with Artex and Open WebUI.
+
+**Do you use Ollama with Open WebUI?** Add Onylith as a second connection; your other models stay where they are. [How to set it up](docs/OPENWEBUI.md)
 
 Start **`onylith server qwen4 --agents`** for agent programs: longer chats and a log. [Connection guide](docs/AGENTS.md) · [API](docs/API.md) · [Prometheus](docs/stats/README.md)
 
