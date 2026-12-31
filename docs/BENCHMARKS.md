@@ -1,6 +1,6 @@
 # Benchmarks
 
-**Measured on:** iMac M4 (10-core CPU, 10-core GPU), 16 GB of memory, 500 GB internal SSD, macOS 26.3, 25 to 30 December 2026. Nothing here was measured on another Mac.
+**Measured on:** iMac M4 (10-core CPU, 10-core GPU), 16 GB of memory, 500 GB internal SSD, macOS 26.3, 25 to 31 December 2026. Nothing here was measured on another Mac.
 
 The words are the usual ones:
 
@@ -148,6 +148,44 @@ So no difference that can be seen in English and code, and perhaps a trace (0.4%
 
 From 200,000 tokens on, an expert from the SSD is only taken when it scores clearly better than one in memory. At 460,000 tokens one answer went from 24 to 33 tok/s. The prediction of 5,120 tokens at that depth did not get worse. The wording there can depend a little on what was asked before; `ENGINE_LEAN=0` turns it off.
 
+## What rounding to 4 bits costs, Qwen4 35B
+
+Our files compared with the [unrounded model they were made from](https://huggingface.co/nokeepai/Qwen4-35B-A3B-Unbound) (16 bits), 31 December 2026. The same calculation was done twice, so only the rounding differs. [Program and raw results](https://github.com/onylith/Onylith/tree/main/bench/rounding).
+
+**How well it predicts text.** Perplexity: lower is better. Per kind 20 pieces of 1,024 tokens, of which the second half counts. Between brackets the 95% confidence interval of the change, made by drawing whole pieces again.
+
+| Text | Original | Rounded | Change | Same first choice |
+| --- | ---: | ---: | ---: | ---: |
+| English (Wikipedia) | 7.36 | 7.57 | +2.8% (1.5 to 4.2) | 84.8% |
+| Dutch (Wikipedia) | 6.51 | 6.86 | +5.4% (4.2 to 6.6) | 86.1% |
+| Code | 2.03 | 2.12 | +4.2% (3.4 to 5.1) | 93.2% |
+| Math | 2.36 | 2.44 | +3.7% (2.6 to 4.8) | 91.2% |
+| **These four together** | **3.89** | **4.05** | **+4.0% (3.4 to 4.6)** | **88.8%** |
+| Longer texts, 8,192 tokens (only four) | 3.60 | 3.77 | +4.7% | 88.9% |
+
+- Same first choice: how often both find the same next token the most likely. Where the original is more than 90% sure, that is 99.6%.
+- The mean KL divergence over the four kinds is 0.105 nats per token (0.098 to 0.112).
+
+**MMLU**, without thinking; the answer is the most likely of the four letters:
+
+| Questions | Original | Rounded | Change |
+| --- | ---: | ---: | ---: |
+| 1,000 in English | 78.9% | 77.6% | -1.3 points (-3.3 to +0.8) |
+| 300 in Dutch | 72.0% | 71.3% | -0.7 points (-4.0 to +2.7) |
+
+So no loss was shown here, but one of 3 to 4 points cannot be ruled out either. The separate answers do change: both chose the same letter in 85.7% (English) and 88.0% (Dutch) of the questions, against 94% in the noise test below. In English 61 right answers were lost and 48 were won.
+
+**The noise.** Qwen4 reacts to tiny differences in the calculation. Our own files, calculated with 16-bit instead of 32-bit numbers, gave the same first choice in 96.2% of the places, 0.1% higher perplexity (-0.1 to +0.4), a KL divergence of 0.014, and MMLU scores that were 0.9 points (English) and 1.7 points (Dutch) higher. The change in perplexity is therefore really from the rounding; the change in the MMLU score may be chance.
+
+What this does not say:
+
+- The original here is nokeep's version without refusals, not the official Qwen4.
+- It says nothing about thinking or about how good long answers are.
+- Both sides were calculated with Apple's mlx-lm layers and the same small program, not with our engine.
+- The MMLU scores cannot be compared with published ones, which are measured in other ways. The rounded model also gave the four letters together a lower probability than the original did (16% against 33% in English): without the restriction to a letter, it would more often have begun with another word.
+- The Dutch questions are translations, and some contain mistakes.
+- The other models were not measured.
+
 ## MMLU-Pro
 
 100 questions of this hard multiple-choice exam, with thinking on (26 December):
@@ -158,7 +196,7 @@ From 200,000 tokens on, an expert from the SSD is only taken when it scores clea
 | **Mistral 5 Nano 95B** | 79/100 |
 | **Gemma 4 26B** | 62/100 |
 
-With 19 of Gemma's questions, it was still thinking when it reached the limit of 14,884 tokens. With 100 questions, a difference of a few points means nothing, and the figures cannot be compared with published ones for all 12,000 questions. How much quality was lost by rounding the models to 4 bits was not measured with a standard test.
+With 19 of Gemma's questions, it was still thinking when it reached the limit of 14,884 tokens. With 100 questions, a difference of a few points means nothing, and the figures cannot be compared with published ones for all 12,000 questions. What the rounding to 4 bits costs is measured in another way, [see above](#what-rounding-to-4-bits-costs-qwen4-35b).
 
 ## Your own Mac
 

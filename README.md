@@ -105,7 +105,7 @@ We did not make or train these models, and we did not remove their refusals: the
 
 What you should know:
 
-- **The answers differ a little from those of the original**, because of the rounding. How much quality that costs was not measured with a standard test.
+- **The answers differ a little from those of the original**, because of the rounding. We measured this for Qwen4 against the unrounded model it was made from: perplexity is 4.0% higher (it predicts text a little less well), and MMLU without thinking went from 78.9% to 77.6% (1,000 English questions), which may be chance (95% interval: -3.3 to +0.8 points). How good long answers and thinking are was not compared, and the other models were not measured. [All figures](docs/BENCHMARKS.md#what-rounding-to-4-bits-costs-qwen4-35b)
 - **The model files hold only numbers and descriptions, no programs.** Every download is compared with a checksum that is in [this source code](https://github.com/onylith/Onylith/blob/main/tools/models.json).
 - **You can convert Qwen4, Gemma, Ornith and MiniCPM5 yourself** from the originals, [with these steps](docs/MODELS.md). For Mistral that is not possible yet with the public tools. For Ornith, we did not note which version of the draft model we used.
 
