@@ -57,7 +57,7 @@ cp extra/qwen4-unbound/ahead.bin models/own/qwen4-unbound/
 cp licences/NOTICE-Qwen4-Unbound.txt models/own/qwen4-unbound/NOTICE
 ```
 
-`ahead.bin` predicts which parts the model will need next. It never changes the answer, only the speed. It belongs to exactly this model.
+`ahead.bin` predicts which parts the model will need next. It is there for the speed. Because Qwen4 prefers parts that are already in memory, it can also change the wording a little; with `ENGINE_LEAN=0` it changes only the speed. It belongs to exactly this model.
 
 The draft model (0.8 GB to download):
 

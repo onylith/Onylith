@@ -57,7 +57,7 @@ import UniformTypeIdentifiers
     // MARK: models
     var model: ModelInfo? { models.first { $0.id == settings.model } ?? models.first }
     func refreshModels() { models = ModelInfo.find(in: settings.folder) }
-    var engineOptions: Engine.Options { .init(remember: settings.rememberPrompts, port: settings.server ? settings.port : 0, key: settings.server ? settings.key : "") }
+    var engineOptions: Engine.Options { .init(remember: settings.rememberPrompts, port: settings.server ? settings.port : 0, key: settings.server ? settings.key : "", prefer: settings.preferMemory) }
     func choose(_ m: ModelInfo) {
         guard m.id != settings.model || engine.model != m else { return }
         settings.model = m.id
@@ -74,7 +74,7 @@ import UniformTypeIdentifiers
         if settings.server && settings.key.isEmpty { settings.key = Self.newKey(); return }
         if old.rememberPrompts && !settings.rememberPrompts { forgetPrepared(); return }
         if settings.idleMinutes != old.idleMinutes || settings.server != old.server { touch() }
-        if (settings.server, settings.port, settings.key, settings.rememberPrompts) != (old.server, old.port, old.key, old.rememberPrompts), busy == nil, settings.server || engine.state != .off { load() }      // while an answer is written: see finish
+        if (settings.server, settings.port, settings.key, settings.rememberPrompts, settings.preferMemory) != (old.server, old.port, old.key, old.rememberPrompts, old.preferMemory), busy == nil, settings.server || engine.state != .off { load() }      // while an answer is written: see finish
     }
     static func newKey() -> String { "onylith-" + (0..<24).map { _ in String("abcdefghjkmnpqrstuvwxyz23456789".randomElement()!) }.joined() }
     /// After a while without questions the model leaves the memory, so the Mac is free for other work.

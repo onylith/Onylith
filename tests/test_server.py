@@ -4,7 +4,7 @@ import http.client, json, os, shutil, socket, subprocess, sys, time
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); os.chdir(R); PART = "--partial" in sys.argv; LINES = int(os.environ.get("LINES_LONG", 260)); MANY = LINES * 5.7;      # a model with a smaller context gets a shorter long prompt
 FORGETS = not any(x in os.environ.get("MODEL", "") for x in ("mistral5", "minicpm5"))      # see Session::canForget in src/gen.h
 _s = socket.socket(); _s.bind(("127.0.0.1", 0)); PORT = _s.getsockname()[1]; _s.close(); ST = ".cache/test-prompts"; shutil.rmtree(ST, ignore_errors=True); bad = 0
-env = dict(os.environ, **({"ENGINE_LAYERS": "8"} if PART else {})); SL = os.environ.get("SLOTS", "800" if PART else "2400")
+env = dict(os.environ, ENGINE_LEAN="0", **({"ENGINE_LAYERS": "8"} if PART else {})); SL = os.environ.get("SLOTS", "800" if PART else "2400")      # ENGINE_LEAN: Qwen4 without its bonus for experts in memory, so that the same question gives the same words
 def ok(n, c, info=""):
     global bad; bad += not c; print(("ok    " if c else "WRONG ") + n, info if not c else "", flush=True)
 def start():

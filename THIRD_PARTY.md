@@ -42,6 +42,7 @@ This table only gives credit for ideas. The code is our own and falls under `LIC
 | The CPU computes part of the large products while a prompt is read (src/share.h) | mlx-dspark, MIT; the split by output columns and the hand-over are ours. The CPU's product is `cblas_sgemm` from Apple's Accelerate |
 | Experts that are needed are read before guessed ones, wrong guesses are taken back; the expert step split into those present and those on the way | Splash (Inco AI) and Magnitude, both Apache-2.0; own code |
 | Rows of the n-gram table read on a thread of their own | Splash, Apache-2.0 |
+| Qwen4: a small bonus in the router for experts that are in memory, while the best 4 of a token are always taken | Splash (Inco AI), Apache-2.0; own code |
 | CPU and GPU sharing memory inside a running command buffer (kernel `hold`, router tags) | MLX fence, MIT. Using it to keep the GPU's clock up is our own; no earlier source was looked for thoroughly |
 | DFlash and DFlash2 | z-lab, MIT; Inco AI; checked against llama.cpp and oMLX |
 | Qwen4 structure, n-gram hash, sparse attention rule | Apple's mlx-lm, MIT |

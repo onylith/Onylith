@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.3.0 (31 December 2026)
+
+- **Qwen4 writes about 20% faster:** 77 instead of 64 tokens per second on average over six kinds of text. Code went from 59 to 77 and editing code from 82 to 106; Dutch hardly gained (35 to 36). For each token the model picks 8 parts (experts). The best 4 are always taken; for the other 4 it now prefers one that is already in memory over one on the SSD that scores only a little better. Up to 1.2.3 it did this only from 200,000 tokens on. The idea comes from Splash.
+- **The words can differ.** With Qwen4 the same question can now get slightly different words, also at temperature 0 or with a `seed`, because it depends on what is in memory. We also measured a very small loss in how well it predicts text. [What it gives and costs](https://github.com/onylith/Onylith/blob/main/docs/BENCHMARKS.md#preferring-experts-in-memory)
+- **You can turn it off:** in the app under Settings > Models, in the terminal with `ENGINE_LEAN=0` in front of the command. Qwen4 then writes the same words as 1.2.3, at the same speed.
+- The other models have not changed.
+- **New: [how to use Onylith with Open WebUI](https://github.com/onylith/Onylith/blob/main/docs/OPENWEBUI.md)**, next to Ollama.
+
 ## 1.2.3 (31 December 2026)
 
 - **On a Mac with more than 16 GB, the models use more of the memory.** Qwen4 and Gemma had a fixed limit: about 9 GB for their parts (experts), however much memory there was. Now the engine looks at the memory of the Mac and at what other AI programs hold. By calculation, Qwen4 takes about 21 GB on a Mac with 32 GB instead of 15, so it has to wait less for the SSD. With 24 GB, Gemma gains and Qwen4 hardly does. **This was not tried on a larger Mac yet:** [tell us how it goes](https://github.com/onylith/Onylith/issues/new/choose).

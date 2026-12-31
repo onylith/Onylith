@@ -1,6 +1,6 @@
 // Onylith (c) 2026. Source-available, not open source: PolyForm Noncommercial 1.0.0, or PolyForm Internal Use 1.0.0. See LICENSE; parts of others: THIRD_PARTY.md
 // DFlash is by z-lab (MIT, Copyright (c) 2026 Z Lab), version 2 by Inco AI; the position of the taps was checked in llama.cpp (MIT) and oMLX (Apache-2.0). Own code; see THIRD_PARTY.md.
-// DFlash draft model (versions 1 and 2): from the main model's own states after a few of its layers it guesses the next 7 tokens in one step. A wrong guess costs time, never a wrong token.
+// DFlash draft model (versions 1 and 2): from the main model's own states after a few of its layers it guesses the next 7 tokens in one step. A wrong guess costs time, never a token that the main model did not choose.
 #pragma once
 #include "model.h"
 #include <Accelerate/Accelerate.h>

@@ -19,5 +19,5 @@ Onylith is source-available, not open source. You may change it and share your v
 
 Two rules for the engine itself:
 
-- **The same answers.** With the same settings and temperature 0, a change may not alter the text. If it has to, say so clearly.
+- **The same answers.** With the same settings and temperature 0, a change may not alter the text. If it has to, say so clearly. Test Qwen4 with `ENGINE_LEAN=0`: without it, the words also depend on what is in memory.
 - **Measured, not expected.** A change for speed needs figures from before and after, measured in turns on the same Mac.

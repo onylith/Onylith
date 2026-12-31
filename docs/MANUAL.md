@@ -96,7 +96,8 @@ bin/engine serve --model models/own/qwen4-unbound --port 8080 --ctx 500000
 | `ENGINE_HOLD` | for how many seconds after the last answer the engine holds its memory, so that the next one starts at once; default 300 |
 | `ENGINE_WHOLE` | Qwen4: how many tokens of a chat are kept with 16 bits per number, the later ones have 4; default 16384. `0` keeps all of them in 16 bits: slower in a long chat, and 2.7 GB more memory at 200,000 tokens. The largest context is then 200,000 tokens in `./onylith` |
 | `ENGINE_SMALL` | Qwen4: `8` keeps the later tokens with 8 bits instead of 4 |
-| `ENGINE_LEAN` | Qwen4: how strongly experts in memory are preferred while writing, from 200,000 tokens on; default 0.25, `0` is off |
+| `ENGINE_LEAN` | Qwen4: how strongly experts in memory are preferred while writing; up to 200,000 tokens the best 4 of each token are always taken. Default 0.25. `0` is off: slower, but then the same question gives the same words at temperature 0. Answers written before that stay in a saved chat as they are. In the app: Settings > Models. [More](HOW_IT_WORKS.md#preferring-experts-in-memory) |
+| `ENGINE_LEANFROM` | Qwen4: from which token of the chat on this preference works; default 0 |
 | `ENGINE_WAIT=10 ENGINE_PICK=10` | Mistral in the exact mode: about half as fast, but repeatable |
 
 `./onylith server` gives Qwen4 500,000 tokens and the other models 16,384. A larger context costs memory. Qwen4 lends that memory to its experts until a chat needs it, so short chats lose only a little speed and really long ones more. Its largest context is 1,048,576 tokens; more than 500,000 was not tried.
@@ -135,5 +136,6 @@ What it would come to with little else open. This is calculated: only the Mac wi
 | Error 401 | the key is missing or wrong |
 | Error 403 | the request comes from a web page or uses an unknown name; see `ENGINE_HOSTS` |
 | Error 503 | 32 requests are already waiting; try again after 5 seconds |
+| Qwen4 gives other words for the same question, also at temperature 0 | that is normal: it prefers experts that are in memory, and which ones those are depends on earlier questions and on timing. For repeatable answers, start with `ENGINE_LEAN=0`, or turn off "Faster writing with Qwen4" in the app; it then writes more slowly |
 | Writing is slower than expected | something moving on the screen costs about 10%; close videos and heavy windows |
 | `Note: the small draft model is missing` | see [MODELS.md](MODELS.md); if you start `bin/engine` directly, it says `no draft model` (for MiniCPM5 that is normal) |

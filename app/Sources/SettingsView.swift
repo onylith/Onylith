@@ -48,6 +48,8 @@ private struct Models: View {
                 LabeledContent("Folder") { HStack { Text(desk.settings.folder.path).lineLimit(1).truncationMode(.middle).textSelection(.enabled); FolderButton(fetcher: desk.fetcher, title: "Change…") } }
                 Picker("Unload from memory", selection: $desk.settings.idleMinutes) { Text("after 5 minutes").tag(5); Text("after 15 minutes").tag(15); Text("after an hour").tag(60); Text("never").tag(0) }
             Foot("A model uses a lot of memory. After a while without questions \(Product.name) frees it; the next question then takes a few seconds longer.") }
+            Section { Toggle("Faster writing with Qwen4", isOn: $desk.settings.preferMemory)
+            Foot("Qwen4 then prefers the parts of the model that are already in memory. The same question can get slightly different words. Off: slower. A change loads the model again.") }
         }.formStyle(.grouped).onAppear { desk.refreshModels() }
     }
 }

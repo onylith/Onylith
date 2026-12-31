@@ -15,7 +15,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/onylith/Onylith/releases/latest"><img src="https://img.shields.io/badge/download-1.2.3-0d6b66" alt="Download version 1.2.3"></a>
+  <a href="https://github.com/onylith/Onylith/releases/latest"><img src="https://img.shields.io/badge/download-1.3.0-0d6b66" alt="Download version 1.3.0"></a>
   <a href="#hardware"><img src="https://img.shields.io/badge/Mac-M2_or_newer-555" alt="For a Mac with an M2 chip or newer"></a>
   <a href="#hardware"><img src="https://img.shields.io/badge/macOS-26_or_newer-555" alt="macOS 26 or newer"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/licence-PolyForm%20Noncommercial-555" alt="PolyForm Noncommercial licence"></a>
@@ -75,7 +75,7 @@ Fits in memory completely, so it does not need the SSD while it works.
 | --- | --- |
 | Get it | [convert it yourself](docs/MODELS.md#minicpm5-15b), about 30 GB to download |
 
-Weak at Dutch and math. Not tested on versions 1.0.0 to 1.2.3.
+Weak at Dutch and math. Not tested on versions 1.0.0 to 1.3.0.
 
 </details>
 
@@ -106,6 +106,7 @@ We did not make or train these models, and we did not remove their refusals: the
 What you should know:
 
 - **The answers differ a little from those of the original**, because of the rounding. We measured this for Qwen4 against the unrounded model it was made from: perplexity is 4.0% higher (it predicts text a little less well), and MMLU without thinking went from 78.9% to 77.6% (1,000 English questions), which may be chance (95% interval: -3.3 to +0.8 points). How good long answers and thinking are was not compared, and the other models were not measured. [All figures](docs/BENCHMARKS.md#what-rounding-to-4-bits-costs-qwen4-35b)
+- **Qwen4 prefers the parts that are already in memory.** That makes it about 20% faster. The same question can therefore get slightly different words, also at temperature 0, and we measured a very small loss in how well it predicts text. You can turn it off. [What it gives and costs](docs/BENCHMARKS.md#preferring-experts-in-memory)
 - **The model files hold only numbers and descriptions, no programs.** Every download is compared with a checksum that is in [this source code](https://github.com/onylith/Onylith/blob/main/tools/models.json).
 - **You can convert Qwen4, Gemma, Ornith and MiniCPM5 yourself** from the originals, [with these steps](docs/MODELS.md). For Mistral that is not possible yet with the public tools. For Ornith, we did not note which version of the draft model we used.
 
@@ -121,7 +122,7 @@ This installs the app and the command `onylith`. It asks for no password and che
 
 ### Desktop app
 
-Open Onylith from Applications and press Download to get Qwen4 (31.8 GB). Then start asking. Rather not use the Terminal? [Download the app](https://github.com/onylith/Onylith/releases/latest) as `Onylith-1.2.3.dmg` and [open it like this](docs/INSTALL.md#the-app).
+Open Onylith from Applications and press Download to get Qwen4 (31.8 GB). Then start asking. Rather not use the Terminal? [Download the app](https://github.com/onylith/Onylith/releases/latest) as `Onylith-1.3.0.dmg` and [open it like this](docs/INSTALL.md#the-app).
 
 <p align="center">
   <picture>
@@ -178,14 +179,14 @@ Measured on that iMac M4 with 16 GB, in tokens per second (tok/s). A token is ab
 
 | Model | Prompt processing (tok/s) | Generation (tok/s) |
 | --- | ---: | ---: |
-| **Qwen4 35B** | 401 | 65 |
+| **Qwen4 35B** | 401 | 77 |
 | **Gemma 4 26B** | 358 | 54 |
 | **Ornith 1.5 9B** | 231 | 53 |
 | **Mistral 5 Nano 95B** (trial, fast mode) | 143 | 22 |
 
-Generation is the mean of six kinds of text. It depends a lot on the text: Qwen4 did 35 on Dutch and 86 on converting notes.
+Generation is the mean of six kinds of text. It depends a lot on the text: Qwen4 did 36 on Dutch and 106 on editing code.
 
-**Long context, Qwen4 35B.** It holds up to 500,000 tokens, about 370,000 words. One conversation that kept growing, one run:
+**Long context, Qwen4 35B.** It holds up to 500,000 tokens, about 370,000 words. One conversation that kept growing, one run with version 1.2.0:
 
 | Context (tokens) | Prompt processing (tok/s) | TTFT, next question (s) | Generation (tok/s) |
 | ---: | ---: | ---: | ---: |

@@ -8,7 +8,7 @@ def ok(name, good, info=""):
     global BAD; BAD += not good; print(("ok    " if good else "WRONG ") + name, info, flush=True)
 class Run:
     def __init__(s, st, starts="1", log=None):
-        s.p = subprocess.Popen([E + "/bin/engine", "serve", "--model", M, "--port", str(PORT), "--ctx", "8192", "--store", st, "--store-gb", "1"], cwd=E, stdout=open("keep-server.log", "a"), stderr=subprocess.STDOUT, env={**os.environ, "ENGINE_STARTS": starts, **({"ENGINE_LOG": log} if log else {})})
+        s.p = subprocess.Popen([E + "/bin/engine", "serve", "--model", M, "--port", str(PORT), "--ctx", "8192", "--store", st, "--store-gb", "1"], cwd=E, stdout=open("keep-server.log", "a"), stderr=subprocess.STDOUT, env={**os.environ, "ENGINE_LEAN": "0", "ENGINE_STARTS": starts, **({"ENGINE_LOG": log} if log else {})})
         for _ in range(600):
             try: urllib.request.urlopen(f"http://127.0.0.1:{PORT}/health", timeout=1); return
             except OSError:

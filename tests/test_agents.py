@@ -4,7 +4,7 @@ import http.client, json, os, shutil, socket, subprocess, sys, threading, time
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); os.chdir(R); s = socket.socket(); s.bind(("127.0.0.1", 0)); PORT = s.getsockname()[1]; s.close(); ST = ".cache/test-agents"; shutil.rmtree(ST, ignore_errors=True); bad = 0
 def ok(n, c, info=""):
     global bad; bad += not c; print(("ok    " if c else "WRONG ") + n, "" if c else str(info)[:600], flush=True)
-p = subprocess.Popen(["bin/engine", "serve", "--model", sys.argv[1], "--port", str(PORT), "--ctx", "8192", "--store", ST, "--store-gb", "1"], stdout=open(".cache/test-agents.txt", "w"), stderr=subprocess.STDOUT, env=dict(os.environ, ENGINE_HOSTS="host.docker.internal", ENGINE_BEAT="0.5"))
+p = subprocess.Popen(["bin/engine", "serve", "--model", sys.argv[1], "--port", str(PORT), "--ctx", "8192", "--store", ST, "--store-gb", "1"], stdout=open(".cache/test-agents.txt", "w"), stderr=subprocess.STDOUT, env=dict(os.environ, ENGINE_LEAN="0", ENGINE_HOSTS="host.docker.internal", ENGINE_BEAT="0.5"))
 for _ in range(600):
     try: c = http.client.HTTPConnection("127.0.0.1", PORT, timeout=2); c.request("GET", "/health"); c.getresponse().read(); break
     except OSError: time.sleep(.1); assert p.poll() is None, "server stopped"

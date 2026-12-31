@@ -1,12 +1,12 @@
 # Onylith (c) 2026. Source-available, not open source: PolyForm Noncommercial 1.0.0, or PolyForm Internal Use 1.0.0. See LICENSE; parts of others: THIRD_PARTY.md
 """A new conversation with the same system prompt must not read it again, and must get the same answer as without the saved copy: test_head.py MODEL_DIR"""
-import http.client, json, shutil, subprocess, sys, time
+import http.client, json, os, shutil, subprocess, sys, time
 from pathlib import Path
 R = Path(__file__).parent.parent; port = 18378; D = R / ".cache/test-head"
 SYS = "You are the assistant of a hardware shop. Price list: " + " ".join(f"Article {i} costs {i * 37 % 91 + 1} euros." for i in range(120)); Q = ["What does article 17 cost? Answer in one sentence.", "Which article number comes after article 80, and what does it cost?", "Write one line of advice about article 5."]
 def run(questions, fresh):
     if fresh: shutil.rmtree(D, ignore_errors=True)
-    p = subprocess.Popen([R / "bin/engine", "serve", "--model", sys.argv[1], "--port", str(port), "--ctx", "8192", "--store", D, "--store-gb", "2"], cwd=R, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True); out = []
+    p = subprocess.Popen([R / "bin/engine", "serve", "--model", sys.argv[1], "--port", str(port), "--ctx", "8192", "--store", D, "--store-gb", "2"], cwd=R, env=dict(os.environ, ENGINE_LEAN="0"), stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True); out = []
     try:
         for l in p.stdout:
             if "ready on" in l: break

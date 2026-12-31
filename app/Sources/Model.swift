@@ -107,6 +107,7 @@ struct Settings: Codable, Equatable {
     var showSpeed = false
     var textSize = 14.0
     var rememberPrompts = true        // the engine may keep read text on the SSD
+    var preferMemory = true           // Qwen4 prefers experts that are in memory: faster, but the words can differ
     var idleMinutes = 15              // 0: keep the model in memory
     var server = false                // let other programs use the engine
     var port = 8080
@@ -124,6 +125,7 @@ struct Settings: Codable, Equatable {
         showSpeed = try c.decodeIfPresent(Bool.self, forKey: .showSpeed) ?? z.showSpeed
         textSize = min(24, max(11, try c.decodeIfPresent(Double.self, forKey: .textSize) ?? z.textSize))
         rememberPrompts = try c.decodeIfPresent(Bool.self, forKey: .rememberPrompts) ?? z.rememberPrompts
+        preferMemory = try c.decodeIfPresent(Bool.self, forKey: .preferMemory) ?? z.preferMemory
         idleMinutes = try c.decodeIfPresent(Int.self, forKey: .idleMinutes) ?? z.idleMinutes
         server = try c.decodeIfPresent(Bool.self, forKey: .server) ?? z.server
         port = try c.decodeIfPresent(Int.self, forKey: .port) ?? z.port

@@ -70,7 +70,7 @@ enum EngineError: LocalizedError {
     /// Where the engine and its Metal source live: inside the app, or a folder given for tests.
     static let parts: URL = ProcessInfo.processInfo.environment["ONYLITH_PARTS"].map { URL(fileURLWithPath: $0, isDirectory: true) } ?? Bundle.main.resourceURL!.appendingPathComponent("engine", isDirectory: true)
 
-    struct Options: Equatable { var remember = true; var port = 0; var key = "" }
+    struct Options: Equatable { var remember = true; var port = 0; var key = ""; var prefer = true }
     private(set) var options = Options()
     private var ending: Task<Void, Never>?
 
@@ -112,7 +112,7 @@ enum EngineError: LocalizedError {
         p.executableURL = exe; p.currentDirectoryURL = Self.parts
         p.arguments = ["serve", "--model", m.folder.path, "--tokenizer", words.path, "--draft", m.helper?.path ?? "off", "--port", "\(port)", "--ctx", "\(Limits.context(m.id))", "--parent", "\(getpid())"]
             + (o.remember ? ["--store", Place.prompts.appendingPathComponent(m.id).path, "--store-gb", "\(Limits.saved(m.id))"] : ["--store-gb", "0"])
-        var env = ProcessInfo.processInfo.environment.filter { !$0.key.hasPrefix("ENGINE_") || $0.key == "ENGINE_MEMORY" }; env["ENGINE_KEY"] = key; let mark = UUID().uuidString; env["ENGINE_INSTANCE"] = mark; p.environment = env
+        var env = ProcessInfo.processInfo.environment.filter { !$0.key.hasPrefix("ENGINE_") || $0.key == "ENGINE_MEMORY" }; env["ENGINE_KEY"] = key; if !o.prefer { env["ENGINE_LEAN"] = "0" }; let mark = UUID().uuidString; env["ENGINE_INSTANCE"] = mark; p.environment = env
         p.standardOutput = log; p.standardError = log; p.standardInput = FileHandle.nullDevice
         p.terminationHandler = { [weak self] q in Task { @MainActor in self?.ended(q) } }
         try p.run(); try? log.close(); process = p

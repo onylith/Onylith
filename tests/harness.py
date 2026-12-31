@@ -13,7 +13,7 @@ r = random.Random(1); W = "module service request handler config value token cac
 def words(n, seed): q = random.Random(seed); return " ".join(q.choice(W) + ("." if i % 11 == 10 else "") for i in range(n))
 RULES = "You are one of several agents that review a software project together. Work step by step, use one tool at a time, and write short plain sentences.\n" + "\n".join(f"Rule {i}: {words(22, i)}." for i in range(60))
 TASK = ["Find out how the cache decides what to remove.", "Check how errors of the network are reported.", "Describe the format of the settings file.", "Look for functions that nobody uses.", "Explain how the queue handles two clients at once.", "Check whether the tests cover the parser.", "List what the start script does.", "Find the place where the log is written."]
-p = subprocess.Popen([a.engine, "serve", "--model", a.model, "--port", str(PORT), "--ctx", str(a.ctx), "--store", ST, "--store-gb", "4"], stdout=open(".cache/harness-server.txt", "w"), stderr=subprocess.STDOUT)
+p = subprocess.Popen([a.engine, "serve", "--model", a.model, "--port", str(PORT), "--ctx", str(a.ctx), "--store", ST, "--store-gb", "4"], stdout=open(".cache/harness-server.txt", "w"), stderr=subprocess.STDOUT, env={**os.environ, **({"ENGINE_LEAN": "0"} if a.ref or a.one else {})})      # comparing words: without the bonus for experts in memory; measure speed without --ref and --one
 for _ in range(600):
     try: c = http.client.HTTPConnection("127.0.0.1", PORT, timeout=2); c.request("GET", "/health"); c.getresponse().read(); break
     except OSError: time.sleep(.1); assert p.poll() is None, "server stopped"

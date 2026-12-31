@@ -11,6 +11,8 @@ The scripts and raw results behind the long-context part of [docs/BENCHMARKS.md]
 
 ## Repeat it
 
+Versions after 1.2.3 let Qwen4 prefer experts in memory at every length, so a newer version gives other speeds and sometimes other words. `ENGINE_LEAN=0` turns that off, but then also beyond 200,000 tokens, where 1.2.0 had it on.
+
 The text is the first 2,200,000 characters of the validation and training parts of WikiText-2 (raw), one after the other: English Wikipedia, by its authors, under [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). It is not in this repository. With the unpacked data set `wikitext-2-raw` in this folder:
 
 ```sh

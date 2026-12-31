@@ -29,12 +29,12 @@ curl http://127.0.0.1:8080/v1/chat/completions \
 | `messages` | required | roles `system`, `developer`, `user`, `assistant`, `tool`; text only |
 | `stream` | off | with `stream_options: {"include_usage": true}` also the counts |
 | `max_tokens`, `max_completion_tokens` | until the context is full | always set a limit |
-| `temperature` | 1 | 0 = always the most likely word |
+| `temperature` | 1 | 0 = always the most likely word; for the same words every time, see `seed` |
 | `top_p` | 0.95; Mistral 1 | |
 | `top_k` | Qwen4 20; Gemma and Ornith 64; Mistral and MiniCPM5 off | |
 | `min_p` | 0; Mistral 0.05 (exact mode 0.005) | |
 | `presence_penalty`, `frequency_penalty` | 0 | from -2 to 2 |
-| `seed` | none | for repeatable answers |
+| `seed` | none | for repeatable answers; with Qwen4 only if the server was started with `ENGINE_LEAN=0` ([why](HOW_IT_WORKS.md#preferring-experts-in-memory)), and not in the fast mode of Mistral |
 | `stop` | none | a text or a list |
 | `tools`, `tool_choice` | none | `auto`, `none`, `required` or a function; MiniCPM5 only `auto` and `none` |
 | `reasoning_effort` | none | `none` or `minimal` turns thinking off, any other value turns it on |

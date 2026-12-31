@@ -209,7 +209,7 @@ kernel void router(device const float* x [[buffer(0)]], device const bfloat* W [
         a = simd_sum(a); if (l < 4) sc[r0 + l] = a[l]; }
     threadgroup_barrier(mem_flags::mem_threadgroup);
 #ifdef ARCH_HYPER
-    if (lean > 0) { const float own = sc[t]; sc[t] = own + (here[t >> 5] >> (t & 31) & 1 ? lean : 0.0f); threadgroup_barrier(mem_flags::mem_threadgroup); uint rank = 0; const float s = sc[t]; for (uint j = 0; j < NE; j++) rank += (sc[j] > s) || (sc[j] == s && j < t); if (rank < 8) { ids[row * 8 + rank] = t; tag[row * 8 + rank] = seq << 8 | t; top[rank] = own; } }      // the weights come from the scores without the bonus
+    if (lean != 0) { const float own = sc[t]; uint was = 0; for (uint j = 0; j < NE; j++) was += (sc[j] > own) || (sc[j] == own && j < t); threadgroup_barrier(mem_flags::mem_threadgroup); sc[t] = own + (lean > 0 && was < 4u ? 1e6f - was * 1e3f : here[t >> 5] >> (t & 31) & 1 ? abs(lean) : 0.0f); threadgroup_barrier(mem_flags::mem_threadgroup); uint rank = 0; const float s = sc[t]; for (uint j = 0; j < NE; j++) rank += (sc[j] > s) || (sc[j] == s && j < t); if (rank < 8) { ids[row * 8 + rank] = t; tag[row * 8 + rank] = seq << 8 | t; top[rank] = own; } }      // the best 4 are always taken, unless lean is below zero; the weights come from the scores without the bonus
     else
 #endif
     if (t < NE) { uint rank = 0; const float s = sc[t]; for (uint j = 0; j < NE; j++) rank += (sc[j] > s) || (sc[j] == s && j < t); if (rank < 8) { ids[row * 8 + rank] = t; tag[row * 8 + rank] = seq << 8 | t; top[rank] = s; } }
