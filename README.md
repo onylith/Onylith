@@ -15,7 +15,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/onylith/Onylith/releases/latest"><img src="https://img.shields.io/badge/download-1.3.0-0d6b66" alt="Download version 1.3.0"></a>
+  <a href="https://github.com/onylith/Onylith/releases/latest"><img src="https://img.shields.io/badge/download-1.3.1-0d6b66" alt="Download version 1.3.1"></a>
   <a href="#hardware"><img src="https://img.shields.io/badge/Mac-M2_or_newer-555" alt="For a Mac with an M2 chip or newer"></a>
   <a href="#hardware"><img src="https://img.shields.io/badge/macOS-26_or_newer-555" alt="macOS 26 or newer"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/licence-PolyForm%20Noncommercial-555" alt="PolyForm Noncommercial licence"></a>
@@ -75,7 +75,7 @@ Fits in memory completely, so it does not need the SSD while it works.
 | --- | --- |
 | Get it | [convert it yourself](docs/MODELS.md#minicpm5-15b), about 30 GB to download |
 
-Weak at Dutch and math. Not tested on versions 1.0.0 to 1.3.0.
+Weak at Dutch and math. Not tested on versions 1.0.0 to 1.3.1.
 
 </details>
 
@@ -122,7 +122,7 @@ This installs the app and the command `onylith`. It asks for no password and che
 
 ### Desktop app
 
-Open Onylith from Applications and press Download to get Qwen4 (31.8 GB). Then start asking. Rather not use the Terminal? [Download the app](https://github.com/onylith/Onylith/releases/latest) as `Onylith-1.3.0.dmg` and [open it like this](docs/INSTALL.md#the-app).
+Open Onylith from Applications and press Download to get Qwen4 (31.8 GB). Then start asking. Rather not use the Terminal? [Download the app](https://github.com/onylith/Onylith/releases/latest) as `Onylith-1.3.1.dmg` and [open it like this](docs/INSTALL.md#the-app).
 
 <p align="center">
   <picture>

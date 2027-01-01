@@ -14,6 +14,8 @@ Port 8090, because Onylith and Open WebUI both use 8080 if you do not choose one
 
 Leave the window open for as long as you use Onylith.
 
+With `--network` you need version 1.3.1 or newer: from 1.1.0 to 1.3.0 the engine stopped right after loading.
+
 ## 2. Add the connection
 
 In Open WebUI, as administrator:
@@ -42,4 +44,4 @@ In Open WebUI, as administrator:
 - **Thinking** is off until you ask for it: set **Reasoning Effort** to `medium` in the settings of the chat.
 - **Text only.** Onylith does not take images.
 
-Tried on an iMac M4 with 16 GB, with Open WebUI 0.14.3 straight on the Mac. The ways with Docker and with another computer have not been tried with Open WebUI yet. Does something not work? [Report it](https://github.com/onylith/Onylith/issues/new/choose).
+Tried on an iMac M4 with 16 GB with Open WebUI 0.14.3, straight on the Mac and on another computer in the network. The way with Docker on the same Mac has not been tried yet. Does something not work? [Report it](https://github.com/onylith/Onylith/issues/new/choose).

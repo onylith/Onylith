@@ -10,9 +10,9 @@
 # It asks for no password, sends nothing, and never deletes models, chats or settings.
 set -euo pipefail
 
-VERSION=1.3.0
-ZIP_SHA=439a4be899a7eb1509b3777219bd8dbf1b098730367e08232a721565679ab298
-DMG_SHA=1bcf37fba84c55d39c41932ac27bb2ba605c03708b398137ccfff4f04266e618
+VERSION=1.3.1
+ZIP_SHA=4aa581ee54d8dd7d072b27c18af4090ee81cad4e3b4378e156d1971396fdf49f
+DMG_SHA=56bf2fbd85d41a3273a0a1055770338600cfe7c11cc5cb704f257881ad9b5e4c
 
 FROM=${ONYLITH_RELEASES:-https://github.com/onylith/Onylith/releases/download}      # another place with the same files, for the tests
 DIR=$HOME/.onylith; BIN=$HOME/.local/bin; DATA="$HOME/Library/Application Support/Onylith"; LIST=$DIR/.installed      # LIST: what this script put in DIR, one name on a line; only that is ever replaced or removed

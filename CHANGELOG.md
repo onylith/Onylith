@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.3.1 (1 January 2027)
+
+- **Repaired: `onylith server --network` works again.** From 1.1.0 to 1.3.0 it stopped with an error right after loading the model, so other computers in your network could not use the engine. The app, the server for programs on the same Mac (also with `--agents`) and the chat in the terminal did not have this fault. The tests started the engine without this part of the program and therefore missed it; now there is a test for it.
+- [Open WebUI](https://github.com/onylith/Onylith/blob/main/docs/OPENWEBUI.md) was tried on another computer in the network, with Qwen4: chat, tools and searching the web.
+- The models and their speed have not changed.
+
 ## 1.3.0 (31 December 2026)
 
 - **Qwen4 writes about 20% faster:** 77 instead of 64 tokens per second on average over six kinds of text. Code went from 59 to 77 and editing code from 82 to 106; Dutch hardly gained (35 to 36). For each token the model picks 8 parts (experts). The best 4 are always taken; for the other 4 it now prefers one that is already in memory over one on the SSD that scores only a little better. Up to 1.2.3 it did this only from 200,000 tokens on. The idea comes from Splash.

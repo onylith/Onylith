@@ -14,6 +14,20 @@ for n, (c, q) in A.items(): r = tool(c, q)[0][0]; ok(f"types of values, {n}", r 
 for n, w in (("Ornith", "5"), ("Qwen4", 5), ("MiniCPM5", "5")): c, q = A[n]; r = tool(c, dict(q, tools=[]))[0][0]; ok(f"nothing known about the tool, {n}: as before", r and r["args"]["limit"] == w, r)
 # the options of the server: a sentence, not a page of code
 import importlib.machinery, importlib.util; o = importlib.util.spec_from_loader("ony", importlib.machinery.SourceFileLoader("ony", "onylith")); ony = importlib.util.module_from_spec(o); sys.dont_write_bytecode = True; o.loader.exec_module(ony)
+# the screen of the server with every option (31 Dec 2026: --network stopped with a page of code right after loading, from 1.1.0 to 1.3.0)
+import contextlib, io, pathlib, tempfile, types
+def screen(**k):
+    d = pathlib.Path(tempfile.mkdtemp()); (d / "log").write_text(""); left = [1]; out = io.StringIO()
+    def poll(): left[0] -= 1; return None if left[0] >= 0 else 0
+    was = {n: getattr(ony, n) for n in ("Server", "pick", "secret", "context", "LOGS", "time")}; ony.time = types.SimpleNamespace(**{**vars(time), "sleep": lambda s: None}); ony.LOGS = d / "logs"; ony.LOGS.mkdir(); ony.pick = lambda n: d; ony.context = lambda d: 4096; ony.secret = lambda: "sk-own-test"
+    ony.Server = lambda *a, **b: types.SimpleNamespace(d=d, log=d / "log", slow="", p=types.SimpleNamespace(poll=poll, pid=os.getpid(), returncode=0), memory=lambda: 1.0, stop=lambda: None)
+    try:
+        with contextlib.redirect_stdout(out): ony.serve(None, 8099, **k)
+    except SystemExit: pass
+    except Exception as e: return f"{type(e).__name__}: {e}"
+    finally: [setattr(ony, n, f) for n, f in was.items()]
+    return out.getvalue()
+for k, w in (({}, ":8099/v1"), ({"stats": True}, "/stats"), ({"agents": True}, "host.docker.internal:8099"), ({"net": True}, "network-key"), ({"net": True, "stats": True, "book": False}, "network-key")): o = screen(**k); ok(f"the screen of the server {k or ''}", w in o and "Error" not in o and "sk-own-test" not in o, o)
 def words(*a):
     try: return ony.where(a)
     except SystemExit as e: return str(e.code)
